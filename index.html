@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>國中創客與生活科技課程（主題 01：3D 列印全攻略・Onshape・切片・FDM 與光固化）｜自主學習數位教學島嶼</title>
+  <title>國中創客與生活科技課程（3D 列印・雷射切割設計）｜自主學習數位教學島嶼</title>
   <style>
     :root {
       --bg: #060b18;
@@ -457,10 +457,10 @@
         <a class="island-link" href="https://otterlin.github.io/bio7-srl-hub/">🧬 生物（34）</a>
         <a class="island-link" href="https://otterlin.github.io/phychem-srl-hub/">⚛️ 理化（16）</a>
         <a class="island-link" href="https://otterlin.github.io/earth-srl-hub/">🌍 地科（5）</a>
-        <a class="island-link active" href="https://otterlin.github.io/maker-srl-hub/">🛠️ 創客課程總入口（3D列印上線！）</a>
-        <a class="island-link" href="https://otterlin.github.io/phychem-srl-hub/sim-lab/?unit=3d-printing" style="border-color:rgba(56,189,248,0.55); color:#bae6fd;">🔬 互動原理模擬 (56單元)</a>
-        <a class="island-link" href="https://otterlin.github.io/phychem-srl-hub/slides/?unit=3d-printing" style="border-color:rgba(250,204,21,0.55); color:#fde047;">🖥️ 互動簡報 (56單元)</a>
-        <a class="island-link" href="https://otterlin.github.io/bio7-srl-hub/omr-scanner/" style="border-color:#34d399; color:#86efac;">📷 56單元 OMR診斷</a>
+        <a class="island-link active" href="https://otterlin.github.io/maker-srl-hub/">🛠️ 創客課程總入口（2專題上線！）</a>
+        <a class="island-link" href="https://otterlin.github.io/phychem-srl-hub/sim-lab/?unit=laser-cutting" style="border-color:rgba(56,189,248,0.55); color:#bae6fd;">🔬 互動原理模擬 (57單元)</a>
+        <a class="island-link" href="https://otterlin.github.io/phychem-srl-hub/slides/?unit=laser-cutting" style="border-color:rgba(250,204,21,0.55); color:#fde047;">🖥️ 互動簡報 (57單元)</a>
+        <a class="island-link" href="https://otterlin.github.io/bio7-srl-hub/omr-scanner/" style="border-color:#34d399; color:#86efac;">📷 57單元 OMR診斷</a>
       </div>
       <span style="font-size:0.78rem; color:var(--muted);">🏝️ 國中自然科自主學習四學模式數位教學島嶼</span>
     </nav>
@@ -468,9 +468,9 @@
     <!-- Hero Banner -->
     <header class="hero">
       <div>
-        <span class="hero-tag">🛠️ 國中創客 × 生活科技自主學習專題館｜第 1 主題《3D 列印全攻略》正式上線！</span>
+        <span class="hero-tag">🛠️ 國中創客 × 生活科技自主學習專題館｜數位製造雙旗艦《3D 列印》＋《雷射切割設計》正式上線！</span>
         <h1>🛠️ 創客與科技課程自主學習總入口網（Maker &amp; STEM Series）</h1>
-        <p>從設計思考走向數位製造！首發旗艦專題<strong>《3D 列印全攻略》</strong>一次貫通<strong>積層製造原理、三大列印種類（FDM／光固化／SLS）、Onshape 雲端參數化 3D 建模、切片原理與 G-code、FDM 熱熔 PLA 調平實務</strong>以及<strong>光固化 MSLA 405nm 倒吊曝光與 IPA／二次固化安全規範</strong>！全套配齊雙面漫畫學習單、3 模式 3D 列印互動模擬器、線上互動簡報、3 關製造 SOP 排序、8 格 SVG 填圖與 <strong>6 位元 OMR 十分鐘診斷</strong>！</p>
+        <p>從設計思考走向數位製造！數位製造雙核心<strong>主題 01《3D 列印全攻略》</strong>（積層製造・Onshape 建模・G-code 切片・FDM 與光固化）與<strong>主題 02《雷射切割設計全攻略》</strong>（聚焦氣化・向量 vs 點陣・功率×速度・Kerf 割縫補償・免膠水指接卡榫・活頁切縫與<strong>禁切 PVC 防毒防火紅線</strong>）全面上線！全套配齊雙面彩漫學習單、3 模式即時互動模擬器、線上互動簡報、3 關 SOP 排序、8 格 SVG 填圖與 <strong>6 位元 OMR 十分鐘診斷</strong>！</p>
       </div>
       <div class="hero-qr" id="openMasterQrBtn" title="點擊放大投影創客總入口 QR Code">
         <img id="masterQrImg" src="" alt="創客總入口 QR Code" />
@@ -509,16 +509,16 @@
     <!-- Maker Topic Filter Bar -->
     <div class="filter-group-wrap" id="filterBar" aria-label="創客專題分類頁籤">
       <div class="filter-row">
-        <button class="filter-btn active" data-f="all" type="button">🛠️ 全部創客專題 (1 上線＋3 藍圖)</button>
-        <button class="filter-btn" data-f="live" type="button">🚀 已上線專題 (1)</button>
-        <button class="filter-btn" data-f="m-fab" type="button">🖨️ 數位製造：3D 列印 (1)</button>
-        <button class="filter-btn" data-f="planned" type="button">🗺️ 規劃中創客主題 (3)</button>
+        <button class="filter-btn active" data-f="all" type="button">🛠️ 全部創客專題 (2 上線＋2 藍圖)</button>
+        <button class="filter-btn" data-f="live" type="button">🚀 已上線專題 (2)</button>
+        <button class="filter-btn" data-f="m-fab" type="button">🏭 數位製造：3D 列印 &amp; 雷射切割 (2)</button>
+        <button class="filter-btn" data-f="planned" type="button">🗺️ 規劃中創客主題 (2)</button>
       </div>
     </div>
 
     <!-- Live Units Section -->
     <div id="liveSection">
-      <div class="sec-title">🛠️ 已上線創客旗艦專題 <span class="count-badge" id="liveCount">1 單元已上線</span></div>
+      <div class="sec-title">🛠️ 已上線創客旗艦專題 <span class="count-badge" id="liveCount">2 單元已上線</span></div>
       <section class="units-grid" id="liveGrid"></section>
     </div>
 
@@ -530,7 +530,7 @@
 
     <!-- Live Curriculum Matrix -->
     <section class="section-card">
-      <h2>📊 創客專題 01《3D 列印全攻略》｜六大核心知識對照總表</h2>
+      <h2>📊 數位製造雙旗艦｜《3D 列印》×《雷射切割設計》核心知識對照總表</h2>
       <div class="table-wrap">
         <table>
           <thead>
@@ -543,34 +543,40 @@
           </thead>
           <tbody>
             <tr>
-              <td><strong style="color:var(--cyan);">1. 原理與種類</strong></td>
-              <td>積層製造（Additive）分層堆疊 vs CNC 減材切削</td>
+              <td><strong style="color:var(--cyan);">1. 3D 列印：積層製造與種類</strong></td>
+              <td>積層製造（Additive）分層堆疊 vs CNC／雷切減材</td>
               <td>三大主流：FDM（線材）、SLA/DLP/MSLA（樹脂）、SLS（粉末）</td>
               <td>SLS 靠未燒結尼龍粉自然支撐免拆支撐；3D 列印適合客製化與複雜內構</td>
             </tr>
             <tr>
-              <td><strong style="color:var(--green);">2. Onshape 3D 建模</strong></td>
-              <td>雲端參數化 CAD（瀏覽器免安裝・即時協作）</td>
-              <td>2D 草圖完全定義（黑線約束）→ Extrude 擠出／Fillet 圓角／Shell 抽殼 → 匯出 STL/3MF</td>
-              <td>草圖必須閉合無缺口才可擠出；匯出 STL 單位務必確認為 <strong>mm</strong></td>
-            </tr>
-            <tr>
-              <td><strong style="color:var(--amber);">3. 切片原理 (Slicing)</strong></td>
-              <td>STL 三角網格切層轉機台指令 <strong>G-code</strong></td>
-              <td>層高（0.1~0.3 mm）・壁厚（2~3 層）・填充（15~20% 蜂巢/Gyroid）・支撐（&gt;45°）</td>
+              <td><strong style="color:var(--green);">2. 3D 列印：Onshape 建模與切片</strong></td>
+              <td>雲端參數化 CAD → STL 三角網格切層轉 <strong>G-code</strong></td>
+              <td>2D 黑線完全定義→擠出／圓角／抽殼；層高 0.1~0.3 mm、填充 15~20%、支撐 &gt;45°</td>
               <td>STL 不可直接印！層高減半時間倍增；先逐層預覽再上機可擋 90% 失敗</td>
             </tr>
             <tr>
-              <td><strong style="color:var(--orange);">4. FDM 熱熔列印</strong></td>
-              <td>噴頭高溫熔融線材沿 XYZ 三軸層層擠出堆疊</td>
-              <td>PLA（約 200°C 噴頭／60°C 熱床）・熱床調平首層壓合・細長件加 Brim</td>
-              <td>經濟耐摔適合大結構件（手機架／齒輪）；注意高溫防燙與首層黏附</td>
+              <td><strong style="color:var(--purple);">3. 3D 列印：FDM vs 光固化</strong></td>
+              <td>FDM 熱熔 PLA 逐線擠出 vs MSLA 405nm UV 倒吊整層曝光</td>
+              <td>FDM 噴頭 200°C／熱床 60°C 調平；MSLA 0.025~0.05 mm 極細無層紋</td>
+              <td><strong>安全紅線</strong>：MSLA 戴丁腈手套→IPA 清洗→趁微韌拆支撐→UV 二次固化；廢液禁倒水槽！</td>
             </tr>
             <tr>
-              <td><strong style="color:var(--purple);">5. 光固化列印 (MSLA)</strong></td>
-              <td>405nm UV 黑白 LCD 光罩整層面曝光倒吊成型</td>
-              <td>層厚極細（0.025~0.05 mm 無層紋）・滿盤同照不加時・適合微縮公仔與精密件</td>
-              <td><strong>安全紅線</strong>：戴丁腈手套→IPA 酒精清洗→趁微韌拆支撐→UV 二次固化；廢液日曬禁倒水槽！</td>
+              <td><strong style="color:var(--amber);">4. 雷射切割：聚焦氣化與向量/點陣</strong></td>
+              <td>高能 CO₂（10.6μm）經透鏡聚焦瞬間氣化板材（減材製造）</td>
+              <td><strong>向量圖（SVG/DXF）</strong>沿線切割／劃線；<strong>點陣圖（PNG/JPG）</strong>左右掃描雕刻</td>
+              <td>JPG 照片無法直接切斷外形！失焦會讓光斑變粗、能量密度驟降而切不穿又焦黑</td>
+            </tr>
+            <tr>
+              <td><strong style="color:var(--orange);">5. 雷射切割：功率×速度與 Kerf 卡榫</strong></td>
+              <td>功率/速度決定切深；光束會燒除約 <strong>0.15 mm 割縫（Kerf）</strong></td>
+              <td>3mm 椴木板 65% 功率・20 mm/s；卡榫加 Kerf 補償免膠水緊配；<strong>活頁切縫（Living Hinge）</strong>讓木板彎曲</td>
+              <td>加工防跑位鐵律：<strong>先雕刻 → 劃線 → 切內孔 → 最後切外框</strong>！</td>
+            </tr>
+            <tr>
+              <td><strong style="color:var(--rose);">6. 雷射切割：禁切 PVC 與防火四律</strong></td>
+              <td>壓克力（PMMA）／椴木／MDF 安全可切；<strong>PVC 絕對禁切</strong></td>
+              <td>PVC 遇高溫釋放<strong>劇毒氯氣（Cl₂）＋腐蝕性鹽酸霧（HCl）</strong>毒傷人體並秒毀機台光路</td>
+              <td>開機四步驟：開冷水機＋排煙抽風＋空壓氣吹＋<strong>操作全程緊盯絕不離人</strong>！</td>
             </tr>
           </tbody>
         </table>
@@ -580,11 +586,11 @@
     <!-- Reusable Skill Banner -->
     <section class="skill-banner">
       <div>
-        <h3 style="font-size:1.04rem; color:#e9d5ff; margin-bottom:4px;">🏆 國中生物（第 1～2 冊 34 單元）＋ 理化（第 3～6 冊 16 單元）＝ 全國中 6 冊 50 單元 100% 零缺口大滿貫完封！</h3>
-        <p style="font-size:0.84rem; color:#cbd5e1;">使用自製 Antigravity 技能 <code>science-srl-lesson-kit</code>，只要輸入任一理化單元名稱，即可自動產出 Word 教案、AI 彩漫學習單、互動實驗室、SVG 填圖與 GitHub Pages！</p>
+        <h3 style="font-size:1.04rem; color:#e9d5ff; margin-bottom:4px;">🏆 生物（34）＋ 理化（16）＋ 地球科學（5）＋ 創客課程（2）＝ 全站 57 單元四大支柱全面上線！</h3>
+        <p style="font-size:0.84rem; color:#cbd5e1;">使用自製 Antigravity 技能 <code>science-srl-lesson-kit</code>，只要輸入任一自然或創客專題名稱，即可自動產出 Word 教案、彩漫學習單、互動實驗室、原理模擬器、線上簡報與 GitHub Pages！</p>
       </div>
       <div class="btn-row" style="margin:0;">
-        <a class="btn sky" href="https://otterlin.github.io/bio7-srl-hub/">🧬 前往翰林版國中生物 34 單元大滿貫</a>
+        <a class="btn sky" href="https://otterlin.github.io/phychem-srl-hub/sim-lab/?unit=laser-cutting">🔬 開啟 57 單元原理模擬實驗室</a>
         <a class="btn purple" href="https://otterlin.github.io/reaction-lesson-hub/downloads/science-srl-lesson-kit.zip" download>⬇️ 下載技能包 ZIP</a>
       </div>
     </section>
@@ -626,27 +632,38 @@
         keyPdf: 'https://otterlin.github.io/maker-srl-hub/3d-printing-lesson-hub/downloads/' + encodeURIComponent('02_3D 列印原理、Onshape 建模、切片與 FDM／光固化實務_漫畫任務自主學習單_教師參考答案版.pdf'),
         signPdf: 'https://otterlin.github.io/maker-srl-hub/3d-printing-lesson-hub/downloads/' + encodeURIComponent('03_公開授課觀課簽到單.pdf'),
         pptxUrl: 'https://otterlin.github.io/maker-srl-hub/3d-printing-lesson-hub/downloads/' + encodeURIComponent('01_3D 列印原理、Onshape 建模、切片與 FDM／光固化實務_圖解教學簡報.pptx')
+      },
+      {
+        id: 'laser-cutting', omrId: 57, sem: 'live', ch: 'm-fab', theme: 'amber',
+        chap: '創客專題 02｜數位製造與機構設計（聚焦原理・向量點陣・功率速度・Kerf 卡榫・禁切 PVC）',
+        title: '🔥 雷射切割設計全攻略（2D 向量・Kerf 割縫補償・卡榫與防火安全）',
+        comic: '🔥 人物彩漫：《光束神匠設計室：向量路徑、Kerf 零誤差卡榫與 PVC 防毒防火大作戰》',
+        desc: '五組移動速度切深實測、3 關防跑位加工順序（先雕→劃線→內孔→外框）與卡榫安全 SOP 排序、8 格雷切全架構 SVG 填圖，以及 3 模式雷射聚焦・Kerf 割縫與 PVC 警報互動模擬器！',
+        pills: ['🔦 聚焦與功率×速度', '📐 SVG向量 vs PNG點陣', '🧩 Kerf割縫與活頁切縫', '☠️ 禁切PVC防毒防火'],
+        hubUrl: 'https://otterlin.github.io/maker-srl-hub/laser-cutting-lesson-hub/',
+        labUrl: 'https://otterlin.github.io/maker-srl-hub/laser-cutting-lab/',
+        orderParam: 'order', labelParam: 'label',
+        wsPdf: 'https://otterlin.github.io/maker-srl-hub/laser-cutting-lesson-hub/downloads/' + encodeURIComponent('01_雷射切割原理、2D 向量設計、割縫補償與卡榫機構實務_漫畫任務自主學習單.pdf'),
+        keyPdf: 'https://otterlin.github.io/maker-srl-hub/laser-cutting-lesson-hub/downloads/' + encodeURIComponent('02_雷射切割原理、2D 向量設計、割縫補償與卡榫機構實務_漫畫任務自主學習單_教師參考答案版.pdf'),
+        signPdf: 'https://otterlin.github.io/maker-srl-hub/laser-cutting-lesson-hub/downloads/' + encodeURIComponent('03_公開授課觀課簽到單.pdf'),
+        pptxUrl: 'https://otterlin.github.io/maker-srl-hub/laser-cutting-lesson-hub/downloads/' + encodeURIComponent('01_雷射切割原理、2D 向量設計、割縫補償與卡榫機構實務_圖解教學簡報.pptx')
       }
     ];
 
     const PLANNED_UNITS = [
       {
-        sem: 'planned', ch: 'planned', theme: 'amber',
-        chap: '創客專題 02｜數位製造（規劃中）',
-        title: '🔥 雷射切割與 2D 向量卡榫機構設計',
-        desc: '向量切割與掃描雕刻、割縫（Kerf）公差補償、密合指接卡榫箱與壓克力／木板安全加工實務。'
-      },
-      {
         sem: 'planned', ch: 'planned', theme: 'teal',
         chap: '創客專題 03｜互動感測（規劃中）',
         title: '🤖 Micro:bit／Arduino 感測器與伺服馬達控制',
-        desc: '超音波測距、光敏電阻、溫濕度感測與 PWM 伺服馬達控制，結合 3D 列印外殼打造智慧裝置！'
+        desc: '超音波測距、光敏電阻、溫濕度感測與 PWM 伺服馬達控制，結合 3D 列印／雷切外殼打造智慧裝置！',
+        pills: ['📡 超音波測距', '⚙️ PWM伺服馬達', '🔌 麵包板電路']
       },
       {
         sem: 'planned', ch: 'planned', theme: 'rose',
         chap: '創客專題 04｜AIoT 專題（規劃中）',
         title: '📡 AIoT 智慧校園溫室監控與自動澆水專題',
-        desc: 'ESP32 Wi-Fi 雲端感測數據上傳 Google Sheet 儀表板，實踐跨領域自然科學 × 創客實作！'
+        desc: 'ESP32 Wi-Fi 雲端感測數據上傳 Google Sheet 儀表板，實踐跨領域自然科學 × 創客實作！',
+        pills: ['📶 ESP32聯網', '📊 雲端儀表板', '🌱 智慧溫室']
       }
     ];
 
@@ -688,7 +705,7 @@
       }
 
       const shownLive = LIVE_UNITS.filter(u => activeFilter === 'all' || activeFilter === 'live' || u.sem === activeFilter || u.ch === activeFilter);
-      const shownPlan = (activeFilter === 'live' || activeFilter.startsWith('h8a-') || activeFilter.startsWith('h8b-')) ? [] : PLANNED_UNITS.filter(u => activeFilter === 'all' || u.sem === activeFilter);
+      const shownPlan = (activeFilter === 'live' || activeFilter === 'm-fab') ? [] : PLANNED_UNITS.filter(u => activeFilter === 'all' || u.sem === activeFilter);
 
       document.getElementById('liveSection').style.display = shownLive.length ? 'block' : 'none';
       document.getElementById('planSection').style.display = shownPlan.length ? 'block' : 'none';
@@ -713,14 +730,14 @@
               <button class="btn outline sm" data-unit-qr="${idx}" type="button" title="投影本單元 QR Code">📱 QR</button>
             </div>
             <p class="unit-desc">${u.desc}</p>
-            <div class="feature-pills">${u.pills.map(p => `<span class="fpill">${p}</span>`).join('')}</div>
+            <div class="feature-pills">${(u.pills || []).map(p => `<span class="fpill">${p}</span>`).join('')}</div>
             <div class="btn-row">
               <a class="btn ${u.theme}" href="${withApi(u.labUrl)}" target="_blank">🧪 互動實驗室</a>
               <a class="btn outline" href="https://otterlin.github.io/phychem-srl-hub/sim-lab/?unit=${u.id}" target="_blank" style="border-color:#38bdf8; color:#bae6fd; background:rgba(14,165,233,0.16);">🔬 原理模擬</a>
               <a class="btn outline" href="https://otterlin.github.io/phychem-srl-hub/slides/?unit=${u.id}" target="_blank" style="border-color:#facc15; color:#fef08a; background:rgba(250,204,21,0.14);">🖥️ 互動簡報</a>
-              <a class="btn outline" href="${withApi(u.labUrl, u.orderParam)}" target="_blank" style="border-color:#f472b6; color:#fbcfe8;">🧠 4關排序</a>
+              <a class="btn outline" href="${withApi(u.labUrl, u.orderParam)}" target="_blank" style="border-color:#f472b6; color:#fbcfe8;">🧠 3關排序</a>
               <a class="btn outline" href="${withApi(u.labUrl, u.labelParam)}" target="_blank" style="border-color:#2dd4bf; color:#99f6e4;">🩻 8格填圖</a>
-              <a class="btn outline" href="${u.wsPdf}" target="_blank">📄 AI彩漫學習單</a>
+              <a class="btn outline" href="${u.wsPdf}" target="_blank">📄 彩漫學習單</a>
               <a class="btn outline" href="${onlineQuizUrl}" target="_blank" style="border-color:#4ade80; color:#86efac;">📱 線上測驗</a>
               <a class="btn outline" href="${quizPdf}" target="_blank" style="border-color:#facc15; color:#fde047;">📝 紙本畫卡卷</a>
             </div>
@@ -748,7 +765,7 @@
           const url = isTeacher ? withApi(u.hubUrl) : withApi(u.labUrl);
           openQrModal(
             isTeacher ? `🏫 ${u.title}｜公開授課入口網` : `🧪 ${u.title}｜學生互動實驗室`,
-            isTeacher ? '觀課師長掃碼瀏覽說觀課流程、下載檔案或填寫線上議課建議' : '學生掃碼直接進入實驗室、光路排序遊戲與 8 格解剖填圖測驗',
+            isTeacher ? '觀課師長掃碼瀏覽說觀課流程、下載檔案或填寫線上議課建議' : '學生掃碼直接進入創客實驗室、SOP 排序遊戲與 8 格機構安全填圖測驗',
             url
           );
         });
@@ -762,7 +779,7 @@
             <h2>${u.title}</h2>
           </div>
           <p class="unit-desc">${u.desc}</p>
-          <div class="feature-pills">${u.pills.map(p => `<span class="fpill">${p}</span>`).join('')}</div>
+          <div class="feature-pills">${(u.pills || []).map(p => `<span class="fpill">${p}</span>`).join('')}</div>
         </article>
       `).join('');
     }
@@ -810,8 +827,8 @@
     // Modal
     document.getElementById('openMasterQrBtn').addEventListener('click', () => {
       openQrModal(
-        '⚛️ 國中理化自主學習總入口網',
-        globalApi ? '✅ 已自動綁定 Google Sheet！掃碼即可進入理化各單元探究' : '掃碼進入翰林國中理化第 3～6 冊全部 16 單元數位教學島嶼！',
+        '🛠️ 國中創客與生活科技課程總入口網',
+        globalApi ? '✅ 已自動綁定 Google Sheet！掃碼進入 3D 列印與雷射切割創客專題' : '掃碼進入 3D 列印、雷射切割設計等創客自主學習數位教學島嶼！',
         getMasterUrl()
       );
     });
