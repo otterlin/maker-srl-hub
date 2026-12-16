@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>國中創客與生活科技課程（主題 01：3D 列印全攻略・Onshape・切片・FDM 與光固化）｜自主學習數位教學島嶼</title>
+  <style>
+    :root {
+      --bg: #060b18;
+      --card: rgba(20, 30, 52, 0.92);
+      --border: rgba(148, 163, 184, 0.24);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --cyan: #38bdf8;
+      --green: #4ade80;
+      --amber: #facc15;
+      --purple: #c084fc;
+      --rose: #fb7185;
+      --teal: #2dd4bf;
+      --orange: #fb923c;
+      --indigo: #818cf8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background:
+        radial-gradient(circle at 15% 0%, rgba(56, 189, 248, 0.18) 0%, transparent 45%),
+        radial-gradient(circle at 85% 8%, rgba(250, 204, 21, 0.12) 0%, transparent 45%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.55;
+      padding-bottom: 56px;
+    }
+    .container { max-width: 1220px; margin: 0 auto; padding: 20px 18px 40px; }
+
+    /* Island Top Cross-Nav */
+    .island-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .island-tabs {
+      display: inline-flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .island-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      text-decoration: none;
+      font-size: 0.84rem;
+      font-weight: 800;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      color: #cbd5e1;
+      background: rgba(15, 23, 42, 0.8);
+      transition: all 0.16s;
+    }
+    .island-link:hover { border-color: var(--cyan); color: #ffffff; transform: translateY(-1px); }
+    .island-link.active {
+      background: linear-gradient(135deg, #0284c7, #4f46e5);
+      border-color: transparent;
+      color: #ffffff;
+      box-shadow: 0 4px 16px rgba(56, 189, 248, 0.35);
+    }
+
+    /* Hero Banner */
+    .hero {
+      background: linear-gradient(135deg, rgba(12, 20, 42, 0.96) 0%, rgba(26, 32, 76, 0.92) 55%, rgba(14, 42, 66, 0.92) 100%);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 22px;
+      padding: 24px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+      box-shadow: 0 20px 55px rgba(0, 0, 0, 0.55);
+      margin-bottom: 16px;
+    }
+    .hero-tag {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(250, 204, 21, 0.15);
+      border: 1px solid rgba(250, 204, 21, 0.45);
+      color: #fde047;
+      font-size: 0.8rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+    .hero h1 { font-size: 1.74rem; color: #ffffff; margin-bottom: 6px; letter-spacing: 0.4px; }
+    .hero p { font-size: 0.91rem; color: #cbd5e1; max-width: 750px; }
+
+    .hero-qr {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(10, 16, 30, 0.88);
+      border: 1.5px solid rgba(250, 204, 21, 0.55);
+      border-radius: 16px;
+      padding: 10px 16px;
+      cursor: pointer;
+      transition: transform 0.16s, border-color 0.16s;
+    }
+    .hero-qr:hover { transform: translateY(-2px); border-color: var(--cyan); }
+    .hero-qr img { width: 78px; height: 78px; background: #fff; padding: 4px; border-radius: 10px; }
+
+    /* Control Bar */
+    .control-bar {
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .role-switch {
+      display: inline-flex;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 999px;
+      padding: 4px;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .role-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.18s;
+    }
+    .role-btn.active-stu { background: linear-gradient(135deg, #22c55e, #16a34a); color: #052e16; box-shadow: 0 2px 12px rgba(34, 197, 94, 0.45); }
+    .role-btn.active-tch { background: linear-gradient(135deg, #38bdf8, #2563eb); color: #ffffff; box-shadow: 0 2px 12px rgba(56, 189, 248, 0.45); }
+
+    .cloud-inline {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      flex: 1;
+      justify-content: flex-end;
+    }
+    .cloud-pill {
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.14);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      color: #cbd5e1;
+    }
+    .cloud-pill.ok { background: rgba(34, 197, 94, 0.18); border-color: rgba(74, 222, 128, 0.6); color: #86efac; }
+
+    .cloud-drawer {
+      display: none;
+      background: rgba(15, 23, 42, 0.94);
+      border: 1px solid rgba(45, 212, 191, 0.45);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+    }
+    .cloud-drawer.open { display: block; }
+    .cloud-input {
+      flex: 1;
+      min-width: 260px;
+      background: #0b1120;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 10px;
+      color: #ffffff;
+      padding: 9px 12px;
+      font-size: 0.88rem;
+      font-family: inherit;
+      outline: none;
+    }
+    .cloud-input:focus { border-color: var(--teal); }
+
+    /* Filter Bar */
+    .filter-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+      align-items: center;
+    }
+    .filter-btn {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      color: #cbd5e1;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.83rem;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s;
+    }
+    .filter-btn:hover { border-color: var(--cyan); color: #ffffff; }
+    .filter-btn.active {
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      border-color: transparent;
+      color: #ffffff;
+      box-shadow: 0 2px 12px rgba(56, 189, 248, 0.35);
+    }
+
+    .filter-group-wrap {
+      display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px;
+      background: rgba(15, 23, 42, 0.72); border: 1px solid var(--border);
+      border-radius: 16px; padding: 12px 14px;
+    }
+    .filter-row { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; }
+    .filter-group-label {
+      font-size: 0.75rem; font-weight: 800; padding: 4px 10px; border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #7dd3fc; white-space: nowrap;
+    }
+    .btn.orange { background: linear-gradient(135deg, #fb923c, #ea580c); color: #ffffff; }
+    .btn.indigo { background: linear-gradient(135deg, #818cf8, #4f46e5); color: #ffffff; }
+    .btn.emerald { background: linear-gradient(135deg, #34d399, #059669); color: #022c22; }
+    .unit-card.indigo { border-top: 5px solid var(--indigo); }
+    .btn.rose { background: linear-gradient(135deg, #fb7185, #e11d48); color: #ffffff; }
+    .unit-card.emerald { border-top: 5px solid var(--green); }
+    .filter-group-label.g9 {
+      background: rgba(250, 204, 21, 0.14); border-color: rgba(250, 204, 21, 0.48); color: #fde047;
+    }
+    .filter-group-label.g8b {
+      background: rgba(251, 113, 133, 0.14); border-color: rgba(251, 113, 133, 0.45); color: #fda4af;
+    }
+
+
+    /* Section Headings */
+    .sec-title {
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: #ffffff;
+      margin: 8px 0 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .count-badge {
+      font-size: 0.74rem;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: rgba(74, 222, 128, 0.16);
+      border: 1px solid rgba(74, 222, 128, 0.45);
+      color: #86efac;
+    }
+
+    /* Unit Cards Grid */
+    .units-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .roadmap-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    .unit-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      position: relative;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.42);
+      transition: transform 0.18s, border-color 0.18s;
+    }
+    .unit-card:hover { transform: translateY(-3px); }
+    .unit-card.sky { border-top: 5px solid var(--cyan); }
+    .unit-card.amber { border-top: 5px solid var(--amber); }
+    .unit-card.purple { border-top: 5px solid var(--purple); }
+    .unit-card.orange { border-top: 5px solid var(--orange); }
+    .unit-card.teal { border-top: 5px solid var(--teal); }
+    .unit-card.rose { border-top: 5px solid var(--rose); }
+    .unit-card.planned {
+      opacity: 0.86;
+      border-style: dashed;
+      padding: 16px 18px;
+    }
+    .unit-card.planned:hover { opacity: 1; }
+
+    .unit-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .unit-chap {
+      display: inline-block;
+      font-size: 0.73rem;
+      font-weight: 800;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      color: #e2e8f0;
+      margin-bottom: 4px;
+    }
+    .status-live {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.18);
+      border: 1px solid rgba(74, 222, 128, 0.55);
+      color: #86efac;
+      margin-left: 6px;
+    }
+    .status-plan {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(250, 204, 21, 0.12);
+      border: 1px solid rgba(250, 204, 21, 0.4);
+      color: #fde047;
+      margin-left: 6px;
+    }
+    .unit-card h2 { font-size: 1.2rem; color: #ffffff; line-height: 1.3; }
+    .unit-card.planned h2 { font-size: 1.04rem; }
+    .unit-comic-tag { font-size: 0.8rem; font-weight: 700; color: var(--amber); margin-top: 3px; }
+    .unit-desc { font-size: 0.85rem; color: #cbd5e1; }
+
+    .feature-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+    .fpill {
+      font-size: 0.73rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #e2e8f0;
+    }
+
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: auto; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 8px 13px;
+      border-radius: 10px;
+      text-decoration: none;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+      font-family: inherit;
+      transition: transform 0.14s, opacity 0.14s;
+    }
+    .btn:hover { transform: translateY(-1px); opacity: 0.94; }
+    .btn.sky { background: linear-gradient(135deg, #38bdf8, #0284c7); color: #ffffff; }
+    .btn.teal { background: linear-gradient(135deg, #2dd4bf, #0d9488); color: #042f2e; }
+    .btn.amber { background: linear-gradient(135deg, #facc15, #f59e0b); color: #1c1002; }
+    .btn.purple { background: linear-gradient(135deg, #c084fc, #7c3aed); color: #ffffff; }
+    .btn.outline { background: rgba(255, 255, 255, 0.06); color: #f8fafc; border: 1px solid rgba(255, 255, 255, 0.18); }
+    .btn.sm { padding: 6px 10px; font-size: 0.77rem; }
+
+    .teacher-panel {
+      display: none;
+      background: rgba(10, 16, 30, 0.72);
+      border: 1px dashed rgba(56, 189, 248, 0.42);
+      border-radius: 12px;
+      padding: 11px 12px;
+    }
+    body.mode-teacher .teacher-panel { display: block; }
+    .teacher-panel-title { font-size: 0.77rem; font-weight: 800; color: #7dd3fc; margin-bottom: 8px; }
+
+    .section-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px 22px;
+      margin-bottom: 18px;
+    }
+    .section-card h2 { font-size: 1.12rem; color: #ffffff; margin-bottom: 12px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
+    th, td { padding: 9px 10px; text-align: left; border-bottom: 1px solid rgba(255, 255, 255, 0.08); vertical-align: top; }
+    th { background: rgba(15, 23, 42, 0.85); color: #7dd3fc; font-weight: 800; white-space: nowrap; }
+
+    .skill-banner {
+      background: linear-gradient(135deg, rgba(88, 28, 135, 0.35), rgba(15, 23, 42, 0.92));
+      border: 1px solid rgba(192, 132, 252, 0.45);
+      border-radius: 16px;
+      padding: 18px 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    /* Fullscreen QR Modal */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 9, 20, 0.92);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 90;
+      padding: 20px;
+    }
+    .modal-bg.open { display: flex; }
+    .qr-modal {
+      background: #0f172a;
+      border: 2px solid var(--cyan);
+      border-radius: 22px;
+      padding: 26px 30px;
+      text-align: center;
+      max-width: 460px;
+      width: 100%;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.8);
+    }
+    .qr-modal img { width: 270px; height: 270px; background: #fff; padding: 10px; border-radius: 14px; margin: 14px 0; }
+
+    @media (max-width: 980px) {
+      .units-grid { grid-template-columns: 1fr; }
+      .roadmap-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 680px) {
+      .roadmap-grid { grid-template-columns: 1fr; }
+      .hero h1 { font-size: 1.38rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <!-- Cross-Island Navigation -->
+    <nav class="island-nav" aria-label="自然科教學島嶼切換">
+      <div class="island-tabs">
+        <a class="island-link" href="https://otterlin.github.io/bio7-srl-hub/">🧬 生物（34）</a>
+        <a class="island-link" href="https://otterlin.github.io/phychem-srl-hub/">⚛️ 理化（16）</a>
+        <a class="island-link" href="https://otterlin.github.io/earth-srl-hub/">🌍 地科（5）</a>
+        <a class="island-link active" href="https://otterlin.github.io/maker-srl-hub/">🛠️ 創客課程總入口（3D列印上線！）</a>
+        <a class="island-link" href="https://otterlin.github.io/phychem-srl-hub/sim-lab/?unit=3d-printing" style="border-color:rgba(56,189,248,0.55); color:#bae6fd;">🔬 互動原理模擬 (56單元)</a>
+        <a class="island-link" href="https://otterlin.github.io/phychem-srl-hub/slides/?unit=3d-printing" style="border-color:rgba(250,204,21,0.55); color:#fde047;">🖥️ 互動簡報 (56單元)</a>
+        <a class="island-link" href="https://otterlin.github.io/bio7-srl-hub/omr-scanner/" style="border-color:#34d399; color:#86efac;">📷 56單元 OMR診斷</a>
+      </div>
+      <span style="font-size:0.78rem; color:var(--muted);">🏝️ 國中自然科自主學習四學模式數位教學島嶼</span>
+    </nav>
+
+    <!-- Hero Banner -->
+    <header class="hero">
+      <div>
+        <span class="hero-tag">🛠️ 國中創客 × 生活科技自主學習專題館｜第 1 主題《3D 列印全攻略》正式上線！</span>
+        <h1>🛠️ 創客與科技課程自主學習總入口網（Maker &amp; STEM Series）</h1>
+        <p>從設計思考走向數位製造！首發旗艦專題<strong>《3D 列印全攻略》</strong>一次貫通<strong>積層製造原理、三大列印種類（FDM／光固化／SLS）、Onshape 雲端參數化 3D 建模、切片原理與 G-code、FDM 熱熔 PLA 調平實務</strong>以及<strong>光固化 MSLA 405nm 倒吊曝光與 IPA／二次固化安全規範</strong>！全套配齊雙面漫畫學習單、3 模式 3D 列印互動模擬器、線上互動簡報、3 關製造 SOP 排序、8 格 SVG 填圖與 <strong>6 位元 OMR 十分鐘診斷</strong>！</p>
+      </div>
+      <div class="hero-qr" id="openMasterQrBtn" title="點擊放大投影創客總入口 QR Code">
+        <img id="masterQrImg" src="" alt="創客總入口 QR Code" />
+        <div>
+          <strong style="display:block; font-size:0.9rem; color:var(--amber);">📱 創客一碼通</strong>
+          <span style="font-size:0.74rem; color:var(--muted);">點擊放大全螢幕投影</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Role Switcher & Global Cloud Bar -->
+    <div class="control-bar">
+      <div class="role-switch" role="tablist">
+        <button class="role-btn active-stu" id="btnRoleStudent" type="button">👩‍🎓 學生學習模式（進入實驗室）</button>
+        <button class="role-btn" id="btnRoleTeacher" type="button">👨‍🏫 教師公開授課模式（說觀議課／管理後台）</button>
+      </div>
+
+      <div class="cloud-inline">
+        <span class="cloud-pill" id="globalCloudPill">⚪ 雲端試算表：未綁定</span>
+        <button class="btn outline sm" id="toggleCloudDrawerBtn" type="button" style="border-color:var(--teal); color:#5eead4;">☁️ 綁定全站 Google Sheet</button>
+      </div>
+    </div>
+
+    <!-- Collapsible Global Apps Script Binder -->
+    <div class="cloud-drawer" id="cloudDrawer">
+      <div style="font-size:0.86rem; font-weight:700; color:#99f6e4; margin-bottom:8px;">
+        🔗 選用進階：貼上您的 Google Apps Script 網址（<code>/exec</code>），下方所有創客專題單元的互動實驗室、公開課後台與 QR Code 皆會自動帶上 <code>?api=...</code>！
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+        <input type="text" id="globalApiInput" class="cloud-input" placeholder="貼上 https://script.google.com/macros/s/.../exec 網址（各單元亦可於後台獨立設定）" />
+        <button class="btn teal" id="saveGlobalApiBtn" type="button">✅ 儲存並套用全站</button>
+        <button class="btn outline" id="clearGlobalApiBtn" type="button">✕ 清除</button>
+      </div>
+    </div>
+
+    <!-- Maker Topic Filter Bar -->
+    <div class="filter-group-wrap" id="filterBar" aria-label="創客專題分類頁籤">
+      <div class="filter-row">
+        <button class="filter-btn active" data-f="all" type="button">🛠️ 全部創客專題 (1 上線＋3 藍圖)</button>
+        <button class="filter-btn" data-f="live" type="button">🚀 已上線專題 (1)</button>
+        <button class="filter-btn" data-f="m-fab" type="button">🖨️ 數位製造：3D 列印 (1)</button>
+        <button class="filter-btn" data-f="planned" type="button">🗺️ 規劃中創客主題 (3)</button>
+      </div>
+    </div>
+
+    <!-- Live Units Section -->
+    <div id="liveSection">
+      <div class="sec-title">🛠️ 已上線創客旗艦專題 <span class="count-badge" id="liveCount">1 單元已上線</span></div>
+      <section class="units-grid" id="liveGrid"></section>
+    </div>
+
+    <!-- Planned Expansion Roadmap Section -->
+    <div id="planSection">
+      <div class="sec-title">🗺️ 創客課程後續主題擴充藍圖 <span class="count-badge" style="background:rgba(250,204,21,0.14); border-color:rgba(250,204,21,0.45); color:#fde047;">可用技能包一鍵生成上架</span></div>
+      <section class="roadmap-grid" id="planGrid"></section>
+    </div>
+
+    <!-- Live Curriculum Matrix -->
+    <section class="section-card">
+      <h2>📊 創客專題 01《3D 列印全攻略》｜六大核心知識對照總表</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>學習模組</th>
+              <th>核心原理與名詞</th>
+              <th>關鍵參數與操作重點</th>
+              <th>常見迷思與實作防災</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong style="color:var(--cyan);">1. 原理與種類</strong></td>
+              <td>積層製造（Additive）分層堆疊 vs CNC 減材切削</td>
+              <td>三大主流：FDM（線材）、SLA/DLP/MSLA（樹脂）、SLS（粉末）</td>
+              <td>SLS 靠未燒結尼龍粉自然支撐免拆支撐；3D 列印適合客製化與複雜內構</td>
+            </tr>
+            <tr>
+              <td><strong style="color:var(--green);">2. Onshape 3D 建模</strong></td>
+              <td>雲端參數化 CAD（瀏覽器免安裝・即時協作）</td>
+              <td>2D 草圖完全定義（黑線約束）→ Extrude 擠出／Fillet 圓角／Shell 抽殼 → 匯出 STL/3MF</td>
+              <td>草圖必須閉合無缺口才可擠出；匯出 STL 單位務必確認為 <strong>mm</strong></td>
+            </tr>
+            <tr>
+              <td><strong style="color:var(--amber);">3. 切片原理 (Slicing)</strong></td>
+              <td>STL 三角網格切層轉機台指令 <strong>G-code</strong></td>
+              <td>層高（0.1~0.3 mm）・壁厚（2~3 層）・填充（15~20% 蜂巢/Gyroid）・支撐（&gt;45°）</td>
+              <td>STL 不可直接印！層高減半時間倍增；先逐層預覽再上機可擋 90% 失敗</td>
+            </tr>
+            <tr>
+              <td><strong style="color:var(--orange);">4. FDM 熱熔列印</strong></td>
+              <td>噴頭高溫熔融線材沿 XYZ 三軸層層擠出堆疊</td>
+              <td>PLA（約 200°C 噴頭／60°C 熱床）・熱床調平首層壓合・細長件加 Brim</td>
+              <td>經濟耐摔適合大結構件（手機架／齒輪）；注意高溫防燙與首層黏附</td>
+            </tr>
+            <tr>
+              <td><strong style="color:var(--purple);">5. 光固化列印 (MSLA)</strong></td>
+              <td>405nm UV 黑白 LCD 光罩整層面曝光倒吊成型</td>
+              <td>層厚極細（0.025~0.05 mm 無層紋）・滿盤同照不加時・適合微縮公仔與精密件</td>
+              <td><strong>安全紅線</strong>：戴丁腈手套→IPA 酒精清洗→趁微韌拆支撐→UV 二次固化；廢液日曬禁倒水槽！</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Reusable Skill Banner -->
+    <section class="skill-banner">
+      <div>
+        <h3 style="font-size:1.04rem; color:#e9d5ff; margin-bottom:4px;">🏆 國中生物（第 1～2 冊 34 單元）＋ 理化（第 3～6 冊 16 單元）＝ 全國中 6 冊 50 單元 100% 零缺口大滿貫完封！</h3>
+        <p style="font-size:0.84rem; color:#cbd5e1;">使用自製 Antigravity 技能 <code>science-srl-lesson-kit</code>，只要輸入任一理化單元名稱，即可自動產出 Word 教案、AI 彩漫學習單、互動實驗室、SVG 填圖與 GitHub Pages！</p>
+      </div>
+      <div class="btn-row" style="margin:0;">
+        <a class="btn sky" href="https://otterlin.github.io/bio7-srl-hub/">🧬 前往翰林版國中生物 34 單元大滿貫</a>
+        <a class="btn purple" href="https://otterlin.github.io/reaction-lesson-hub/downloads/science-srl-lesson-kit.zip" download>⬇️ 下載技能包 ZIP</a>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Fullscreen QR Modal -->
+  <div class="modal-bg" id="qrModal">
+    <div class="qr-modal">
+      <h2 id="qrModalTitle" style="font-size:1.22rem; color:var(--cyan);"></h2>
+      <p id="qrModalSub" style="font-size:0.84rem; color:var(--muted); margin-top:4px;"></p>
+      <img id="qrModalImg" src="" alt="投影 QR Code" />
+      <div id="qrModalUrl" style="font-size:0.74rem; color:#cbd5e1; word-break:break-all; margin-bottom:14px;"></div>
+      <div class="btn-row" style="justify-content:center;">
+        <button class="btn sky" id="copyModalUrlBtn" type="button">🔗 複製網址</button>
+        <button class="btn outline" id="closeQrModalBtn" type="button">✕ 關閉</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const GLOBAL_API_KEY = 'phychem_global_gas_api_url';
+    let globalApi = '';
+    let activeFilter = 'all';
+    let modalCurrentUrl = '';
+
+    const LIVE_UNITS = [
+      {
+        id: '3d-printing', omrId: 56, sem: 'live', ch: 'm-fab', theme: 'indigo',
+        chap: '創客專題 01｜數位製造與設計思考（原理・種類・Onshape・切片・FDM・光固化）',
+        title: '🛠️ 3D 列印全攻略（Onshape 建模・切片原理・FDM 與光固化）',
+        comic: '🛠️ 人物彩漫：《創客神匠製造所：從 Onshape 雲端建模、G-code 切片到 FDM × 光固化大對決》',
+        desc: '五組 FDM 層高與列印時間實測、3 關 Onshape SOP／切片防炒麵／光固化安全後處理排序、8 格全架構 SVG 填圖，以及超好玩 3 模式 3D 列印即時模擬器！',
+        pills: ['📐 Onshape雲端建模', '🔪 切片G-code模擬', '🧵 FDM vs 💜光固化', '📄 雙面人物彩漫單'],
+        hubUrl: 'https://otterlin.github.io/maker-srl-hub/3d-printing-lesson-hub/',
+        labUrl: 'https://otterlin.github.io/maker-srl-hub/3d-printing-lab/',
+        orderParam: 'order', labelParam: 'label',
+        wsPdf: 'https://otterlin.github.io/maker-srl-hub/3d-printing-lesson-hub/downloads/' + encodeURIComponent('01_3D 列印原理、Onshape 建模、切片與 FDM／光固化實務_漫畫任務自主學習單.pdf'),
+        keyPdf: 'https://otterlin.github.io/maker-srl-hub/3d-printing-lesson-hub/downloads/' + encodeURIComponent('02_3D 列印原理、Onshape 建模、切片與 FDM／光固化實務_漫畫任務自主學習單_教師參考答案版.pdf'),
+        signPdf: 'https://otterlin.github.io/maker-srl-hub/3d-printing-lesson-hub/downloads/' + encodeURIComponent('03_公開授課觀課簽到單.pdf'),
+        pptxUrl: 'https://otterlin.github.io/maker-srl-hub/3d-printing-lesson-hub/downloads/' + encodeURIComponent('01_3D 列印原理、Onshape 建模、切片與 FDM／光固化實務_圖解教學簡報.pptx')
+      }
+    ];
+
+    const PLANNED_UNITS = [
+      {
+        sem: 'planned', ch: 'planned', theme: 'amber',
+        chap: '創客專題 02｜數位製造（規劃中）',
+        title: '🔥 雷射切割與 2D 向量卡榫機構設計',
+        desc: '向量切割與掃描雕刻、割縫（Kerf）公差補償、密合指接卡榫箱與壓克力／木板安全加工實務。'
+      },
+      {
+        sem: 'planned', ch: 'planned', theme: 'teal',
+        chap: '創客專題 03｜互動感測（規劃中）',
+        title: '🤖 Micro:bit／Arduino 感測器與伺服馬達控制',
+        desc: '超音波測距、光敏電阻、溫濕度感測與 PWM 伺服馬達控制，結合 3D 列印外殼打造智慧裝置！'
+      },
+      {
+        sem: 'planned', ch: 'planned', theme: 'rose',
+        chap: '創客專題 04｜AIoT 專題（規劃中）',
+        title: '📡 AIoT 智慧校園溫室監控與自動澆水專題',
+        desc: 'ESP32 Wi-Fi 雲端感測數據上傳 Google Sheet 儀表板，實踐跨領域自然科學 × 創客實作！'
+      }
+    ];
+
+    function withApi(baseUrl, mode = '', hash = '') {
+      const p = new URLSearchParams();
+      if (mode) p.set('mode', mode);
+      if (globalApi) p.set('api', globalApi);
+      const qs = p.toString();
+      return baseUrl + (qs ? `?${qs}` : '') + hash;
+    }
+
+    function getMasterUrl() {
+      const base = window.location.protocol === 'file:'
+        ? 'https://otterlin.github.io/maker-srl-hub/'
+        : (window.location.origin + window.location.pathname);
+      return globalApi ? `${base}?api=${encodeURIComponent(globalApi)}` : base;
+    }
+
+    function openQrModal(title, sub, url) {
+      modalCurrentUrl = url;
+      document.getElementById('qrModalTitle').textContent = title;
+      document.getElementById('qrModalSub').textContent = sub;
+      document.getElementById('qrModalImg').src = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(url)}`;
+      document.getElementById('qrModalUrl').textContent = url;
+      document.getElementById('qrModal').classList.add('open');
+    }
+
+    function renderAll() {
+      const mUrl = getMasterUrl();
+      document.getElementById('masterQrImg').src = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(mUrl)}`;
+
+      const pill = document.getElementById('globalCloudPill');
+      if (globalApi) {
+        pill.className = 'cloud-pill ok';
+        pill.textContent = '🟢 全站已綁定 Google Sheet';
+      } else {
+        pill.className = 'cloud-pill';
+        pill.textContent = '⚪ 雲端試算表：未綁定（可單獨於各單元設定）';
+      }
+
+      const shownLive = LIVE_UNITS.filter(u => activeFilter === 'all' || activeFilter === 'live' || u.sem === activeFilter || u.ch === activeFilter);
+      const shownPlan = (activeFilter === 'live' || activeFilter.startsWith('h8a-') || activeFilter.startsWith('h8b-')) ? [] : PLANNED_UNITS.filter(u => activeFilter === 'all' || u.sem === activeFilter);
+
+      document.getElementById('liveSection').style.display = shownLive.length ? 'block' : 'none';
+      document.getElementById('planSection').style.display = shownPlan.length ? 'block' : 'none';
+      document.getElementById('liveCount').textContent = `${shownLive.length} 單元已上線`;
+
+      const liveGrid = document.getElementById('liveGrid');
+      liveGrid.innerHTML = shownLive.map(u => {
+        const idx = LIVE_UNITS.indexOf(u);
+        const omrId2 = String(u.omrId || (19 + idx)).padStart(2, '0');
+        const quizPdf = `https://otterlin.github.io/bio7-srl-hub/omr-scanner/quizzes/${omrId2}_${u.id}_quiz.pdf`;
+        const quizKeyPdf = `https://otterlin.github.io/bio7-srl-hub/omr-scanner/quizzes/${omrId2}_${u.id}_key.pdf`;
+        const onlineQuizUrl = `https://otterlin.github.io/bio7-srl-hub/omr-scanner/quiz.html?unit=${u.id}` + (globalApi ? `&api=${encodeURIComponent(globalApi)}` : '');
+        const omrScanUrl = `https://otterlin.github.io/bio7-srl-hub/omr-scanner/?unit=${u.id}` + (globalApi ? `&api=${encodeURIComponent(globalApi)}` : '');
+        return `
+          <article class="unit-card ${u.theme}">
+            <div class="unit-head">
+              <div>
+                <span class="unit-chap">${u.chap}</span><span class="status-live">🟢 已上線</span>
+                <h2>${u.title}</h2>
+                <div class="unit-comic-tag">${u.comic}</div>
+              </div>
+              <button class="btn outline sm" data-unit-qr="${idx}" type="button" title="投影本單元 QR Code">📱 QR</button>
+            </div>
+            <p class="unit-desc">${u.desc}</p>
+            <div class="feature-pills">${u.pills.map(p => `<span class="fpill">${p}</span>`).join('')}</div>
+            <div class="btn-row">
+              <a class="btn ${u.theme}" href="${withApi(u.labUrl)}" target="_blank">🧪 互動實驗室</a>
+              <a class="btn outline" href="https://otterlin.github.io/phychem-srl-hub/sim-lab/?unit=${u.id}" target="_blank" style="border-color:#38bdf8; color:#bae6fd; background:rgba(14,165,233,0.16);">🔬 原理模擬</a>
+              <a class="btn outline" href="https://otterlin.github.io/phychem-srl-hub/slides/?unit=${u.id}" target="_blank" style="border-color:#facc15; color:#fef08a; background:rgba(250,204,21,0.14);">🖥️ 互動簡報</a>
+              <a class="btn outline" href="${withApi(u.labUrl, u.orderParam)}" target="_blank" style="border-color:#f472b6; color:#fbcfe8;">🧠 4關排序</a>
+              <a class="btn outline" href="${withApi(u.labUrl, u.labelParam)}" target="_blank" style="border-color:#2dd4bf; color:#99f6e4;">🩻 8格填圖</a>
+              <a class="btn outline" href="${u.wsPdf}" target="_blank">📄 AI彩漫學習單</a>
+              <a class="btn outline" href="${onlineQuizUrl}" target="_blank" style="border-color:#4ade80; color:#86efac;">📱 線上測驗</a>
+              <a class="btn outline" href="${quizPdf}" target="_blank" style="border-color:#facc15; color:#fde047;">📝 紙本畫卡卷</a>
+            </div>
+            <div class="teacher-panel">
+              <div class="teacher-panel-title">👨‍🏫 教師公開授課・說觀議課・OMR 讀卡與 Google Sheet 管理入口</div>
+              <div class="btn-row" style="margin-top:0;">
+                <a class="btn sky sm" href="${withApi(u.hubUrl)}" target="_blank">🏫 單元公開課入口網</a>
+                <a class="btn emerald sm" href="${omrScanUrl}" target="_blank">📷 OMR 讀卡</a>
+                <a class="btn teal sm" href="${withApi(u.hubUrl, '', '#admin')}" target="_blank">⚙️ 教師管理後台</a>
+                <a class="btn amber sm" href="${withApi(u.hubUrl, '', '#feedback')}" target="_blank">📝 線上議課表</a>
+                <a class="btn outline sm" href="${u.pptxUrl}" download>📊 簡報 PPTX</a>
+                <a class="btn outline sm" href="${u.keyPdf}" target="_blank">✅ 學習單解答</a>
+                <a class="btn outline sm" href="${quizKeyPdf}" target="_blank" style="border-color:#34d399; color:#86efac;">✅ 測驗卷解答</a>
+                <a class="btn outline sm" href="${u.signPdf}" target="_blank">✍️ 1頁簽到單</a>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      liveGrid.querySelectorAll('[data-unit-qr]').forEach(btn => {
+        const u = LIVE_UNITS[Number(btn.dataset.unitQr)];
+        btn.addEventListener('click', () => {
+          const isTeacher = document.body.classList.contains('mode-teacher');
+          const url = isTeacher ? withApi(u.hubUrl) : withApi(u.labUrl);
+          openQrModal(
+            isTeacher ? `🏫 ${u.title}｜公開授課入口網` : `🧪 ${u.title}｜學生互動實驗室`,
+            isTeacher ? '觀課師長掃碼瀏覽說觀課流程、下載檔案或填寫線上議課建議' : '學生掃碼直接進入實驗室、光路排序遊戲與 8 格解剖填圖測驗',
+            url
+          );
+        });
+      });
+
+      const planGrid = document.getElementById('planGrid');
+      planGrid.innerHTML = shownPlan.map(u => `
+        <article class="unit-card planned ${u.theme}">
+          <div>
+            <span class="unit-chap">${u.chap}</span><span class="status-plan">🛠️ 擴充規劃</span>
+            <h2>${u.title}</h2>
+          </div>
+          <p class="unit-desc">${u.desc}</p>
+          <div class="feature-pills">${u.pills.map(p => `<span class="fpill">${p}</span>`).join('')}</div>
+        </article>
+      `).join('');
+    }
+
+    // Filter listeners
+    document.querySelectorAll('#filterBar .filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeFilter = btn.dataset.f;
+        document.querySelectorAll('#filterBar .filter-btn').forEach(b => b.classList.toggle('active', b === btn));
+        renderAll();
+      });
+    });
+
+    // Role switch
+    const btnStu = document.getElementById('btnRoleStudent');
+    const btnTch = document.getElementById('btnRoleTeacher');
+    btnStu.addEventListener('click', () => {
+      document.body.classList.remove('mode-teacher');
+      btnStu.className = 'role-btn active-stu';
+      btnTch.className = 'role-btn';
+    });
+    btnTch.addEventListener('click', () => {
+      document.body.classList.add('mode-teacher');
+      btnStu.className = 'role-btn';
+      btnTch.className = 'role-btn active-tch';
+    });
+
+    // Cloud drawer
+    const drawer = document.getElementById('cloudDrawer');
+    document.getElementById('toggleCloudDrawerBtn').addEventListener('click', () => drawer.classList.toggle('open'));
+    document.getElementById('saveGlobalApiBtn').addEventListener('click', () => {
+      globalApi = document.getElementById('globalApiInput').value.trim();
+      if (globalApi) localStorage.setItem(GLOBAL_API_KEY, globalApi);
+      else localStorage.removeItem(GLOBAL_API_KEY);
+      renderAll();
+      drawer.classList.remove('open');
+    });
+    document.getElementById('clearGlobalApiBtn').addEventListener('click', () => {
+      globalApi = '';
+      localStorage.removeItem(GLOBAL_API_KEY);
+      document.getElementById('globalApiInput').value = '';
+      renderAll();
+    });
+
+    // Modal
+    document.getElementById('openMasterQrBtn').addEventListener('click', () => {
+      openQrModal(
+        '⚛️ 國中理化自主學習總入口網',
+        globalApi ? '✅ 已自動綁定 Google Sheet！掃碼即可進入理化各單元探究' : '掃碼進入翰林國中理化第 3～6 冊全部 16 單元數位教學島嶼！',
+        getMasterUrl()
+      );
+    });
+    document.getElementById('closeQrModalBtn').addEventListener('click', () => document.getElementById('qrModal').classList.remove('open'));
+    document.getElementById('qrModal').addEventListener('click', e => { if (e.target.id === 'qrModal') document.getElementById('qrModal').classList.remove('open'); });
+    document.getElementById('copyModalUrlBtn').addEventListener('click', () => {
+      navigator.clipboard.writeText(modalCurrentUrl).then(() => alert('✅ 已複製網址！'));
+    });
+
+    // Boot
+    const pApi = new URLSearchParams(window.location.search).get('api');
+    if (pApi && pApi.startsWith('https://script.google.com/')) {
+      globalApi = pApi.trim();
+      localStorage.setItem(GLOBAL_API_KEY, globalApi);
+    } else {
+      globalApi = (localStorage.getItem(GLOBAL_API_KEY) || '').trim();
+    }
+    document.getElementById('globalApiInput').value = globalApi;
+    if (window.location.hash === '#teacher') btnTch.click();
+    renderAll();
+  </script>
+
+<footer id="site-author-footer" style="margin-top:28px; padding:14px 18px; text-align:center; font-size:0.84rem; color:#94a3b8; border-top:1px solid rgba(148,163,184,0.22); background:rgba(10,16,30,0.78); font-family:'Segoe UI','PingFang TC','Microsoft JhengHei',sans-serif;">作者：臺中市大雅國中林永祥老師｜信箱：<a href="mailto:9502@tyjh.tc.edu.tw" style="color:#7dd3fc; text-decoration:none; font-weight:700;">9502@tyjh.tc.edu.tw</a></footer>
+</body>
+</html>
