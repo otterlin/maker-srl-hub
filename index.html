@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>國中創客與生活科技課程（3D 列印・雷射切割設計）｜自主學習數位教學島嶼</title>
+  <title>國中創客與生活科技課程（3D 列印・雷射切割・Onshape 3D 與雷切繪圖）｜自主學習數位教學島嶼</title>
   <style>
     :root {
       --bg: #060b18;
@@ -457,10 +457,10 @@
         <a class="island-link" href="https://otterlin.github.io/bio7-srl-hub/">🧬 生物（34）</a>
         <a class="island-link" href="https://otterlin.github.io/phychem-srl-hub/">⚛️ 理化（16）</a>
         <a class="island-link" href="https://otterlin.github.io/earth-srl-hub/">🌍 地科（5）</a>
-        <a class="island-link active" href="https://otterlin.github.io/maker-srl-hub/">🛠️ 創客課程總入口（2專題上線！）</a>
-        <a class="island-link" href="https://otterlin.github.io/phychem-srl-hub/sim-lab/?unit=laser-cutting" style="border-color:rgba(56,189,248,0.55); color:#bae6fd;">🔬 互動原理模擬 (57單元)</a>
-        <a class="island-link" href="https://otterlin.github.io/phychem-srl-hub/slides/?unit=laser-cutting" style="border-color:rgba(250,204,21,0.55); color:#fde047;">🖥️ 互動簡報 (57單元)</a>
-        <a class="island-link" href="https://otterlin.github.io/bio7-srl-hub/omr-scanner/" style="border-color:#34d399; color:#86efac;">📷 57單元 OMR診斷</a>
+        <a class="island-link active" href="https://otterlin.github.io/maker-srl-hub/">🛠️ 創客課程總入口（4專題上線！）</a>
+        <a class="island-link" href="https://otterlin.github.io/phychem-srl-hub/sim-lab/?unit=onshape-3d" style="border-color:rgba(56,189,248,0.55); color:#bae6fd;">🔬 互動原理模擬 (59單元)</a>
+        <a class="island-link" href="https://otterlin.github.io/phychem-srl-hub/slides/?unit=onshape-3d" style="border-color:rgba(250,204,21,0.55); color:#fde047;">🖥️ 互動簡報 (59單元)</a>
+        <a class="island-link" href="https://otterlin.github.io/bio7-srl-hub/omr-scanner/" style="border-color:#34d399; color:#86efac;">📷 59單元 OMR診斷</a>
       </div>
       <span style="font-size:0.78rem; color:var(--muted);">🏝️ 國中自然科自主學習四學模式數位教學島嶼</span>
     </nav>
@@ -468,9 +468,9 @@
     <!-- Hero Banner -->
     <header class="hero">
       <div>
-        <span class="hero-tag">🛠️ 國中創客 × 生活科技自主學習專題館｜數位製造雙旗艦《3D 列印》＋《雷射切割設計》正式上線！</span>
+        <span class="hero-tag">🛠️ 國中創客 × 生活科技自主學習專題館｜數位製造 4 大旗艦（3D列印・雷射切割・Onshape 3D・Onshape 雷切）全面上線！</span>
         <h1>🛠️ 創客與科技課程自主學習總入口網（Maker &amp; STEM Series）</h1>
-        <p>從設計思考走向數位製造！數位製造雙核心<strong>主題 01《3D 列印全攻略》</strong>（積層製造・Onshape 建模・G-code 切片・FDM 與光固化）與<strong>主題 02《雷射切割設計全攻略》</strong>（聚焦氣化・向量 vs 點陣・功率×速度・Kerf 割縫補償・免膠水指接卡榫・活頁切縫與<strong>禁切 PVC 防毒防火紅線</strong>）全面上線！全套配齊雙面彩漫學習單、3 模式即時互動模擬器、線上互動簡報、3 關 SOP 排序、8 格 SVG 填圖與 <strong>6 位元 OMR 十分鐘診斷</strong>！</p>
+        <p>從基礎原理直達 <strong>Onshape 雲端 CAD 機構實戰</strong>！完整串聯<strong>主題 01《3D 列印全攻略》</strong>、<strong>主題 02《雷射切割設計全攻略》</strong>，並依據《動手入門 Onshape 3D 繪圖到機構製作》重磅推出<strong>主題 03《Onshape 3D 繪圖與機構組裝實戰》</strong>（擠出新/新增・馬克杯旋轉掃出・游標卡尺・Assembly 凸輪四結合模擬・608ZZ 陀螺與獨立 STL）及<strong>主題 04《Onshape 雷切繪圖與 1:1 DXF 輸出實戰》</strong>（三角龍插圖描邊・偏移與點垂直斜面・半透明合併範圍開槽・工程圖刪框鎖 1:1 匯出 DXF）！全套配齊 <strong>100% 原創 AI 日系彩漫雙面學習單</strong>、3 模式互動模擬器、線上互動簡報與 6 位元 OMR 診斷！</p>
       </div>
       <div class="hero-qr" id="openMasterQrBtn" title="點擊放大投影創客總入口 QR Code">
         <img id="masterQrImg" src="" alt="創客總入口 QR Code" />
@@ -509,16 +509,17 @@
     <!-- Maker Topic Filter Bar -->
     <div class="filter-group-wrap" id="filterBar" aria-label="創客專題分類頁籤">
       <div class="filter-row">
-        <button class="filter-btn active" data-f="all" type="button">🛠️ 全部創客專題 (2 上線＋2 藍圖)</button>
-        <button class="filter-btn" data-f="live" type="button">🚀 已上線專題 (2)</button>
-        <button class="filter-btn" data-f="m-fab" type="button">🏭 數位製造：3D 列印 &amp; 雷射切割 (2)</button>
+        <button class="filter-btn active" data-f="all" type="button">🛠️ 全部創客專題 (4 上線＋2 藍圖)</button>
+        <button class="filter-btn" data-f="live" type="button">🚀 已上線專題 (4)</button>
+        <button class="filter-btn" data-f="m-fab" type="button">🏭 數位製造原理：3D列印 &amp; 雷切 (2)</button>
+        <button class="filter-btn" data-f="m-cad" type="button">📐 Onshape 實戰繪圖：3D &amp; 雷切 (2)</button>
         <button class="filter-btn" data-f="planned" type="button">🗺️ 規劃中創客主題 (2)</button>
       </div>
     </div>
 
     <!-- Live Units Section -->
     <div id="liveSection">
-      <div class="sec-title">🛠️ 已上線創客旗艦專題 <span class="count-badge" id="liveCount">2 單元已上線</span></div>
+      <div class="sec-title">🛠️ 已上線創客旗艦專題 <span class="count-badge" id="liveCount">4 單元已上線</span></div>
       <section class="units-grid" id="liveGrid"></section>
     </div>
 
@@ -578,6 +579,18 @@
               <td>PVC 遇高溫釋放<strong>劇毒氯氣（Cl₂）＋腐蝕性鹽酸霧（HCl）</strong>毒傷人體並秒毀機台光路</td>
               <td>開機四步驟：開冷水機＋排煙抽風＋空壓氣吹＋<strong>操作全程緊盯絕不離人</strong>！</td>
             </tr>
+            <tr>
+              <td><strong style="color:var(--teal);">7. Onshape 3D 繪圖與機構組裝</strong></td>
+              <td>擠出<strong>新(獨立Part) vs 新增</strong>・薄殼・旋轉掃出・Assembly 四結合</td>
+              <td>游標卡尺量外/內/深；馬克杯把手伸入杯壁；凸輪<strong>緊固・滑動・轉動・相切</strong>動畫；608ZZ 環狀複製 3×120°</td>
+              <td>多零件 STL 必勾「<strong>將獨特的零件匯出成個別檔案</strong>」；列印擺位注意<strong>層間受力方向</strong>防斷裂！</td>
+            </tr>
+            <tr>
+              <td><strong style="color:var(--indigo);">8. Onshape 雷切繪圖與 1:1 DXF</strong></td>
+              <td>插圖定標 120mm＋<strong>對稱 3mm 擠出</strong>・偏移／<strong>點垂直斜面</strong></td>
+              <td>轉移球心調腿姿；<strong>半透明＋合併範圍</strong>開半深十字卡榫；3.00mm 木板扣 Kerf 實畫 <strong>2.85mm</strong> 槽</td>
+              <td>建立工程圖三大鐵律：① <strong>刪預設圖框表格</strong> ② 尺度鎖 <strong>1：1</strong> ③ 斜面件改<strong>置入草圖符號</strong>再匯出 DXF！</td>
+            </tr>
           </tbody>
         </table>
       </div>
@@ -586,11 +599,11 @@
     <!-- Reusable Skill Banner -->
     <section class="skill-banner">
       <div>
-        <h3 style="font-size:1.04rem; color:#e9d5ff; margin-bottom:4px;">🏆 生物（34）＋ 理化（16）＋ 地球科學（5）＋ 創客課程（2）＝ 全站 57 單元四大支柱全面上線！</h3>
-        <p style="font-size:0.84rem; color:#cbd5e1;">使用自製 Antigravity 技能 <code>science-srl-lesson-kit</code>，只要輸入任一自然或創客專題名稱，即可自動產出 Word 教案、彩漫學習單、互動實驗室、原理模擬器、線上簡報與 GitHub Pages！</p>
+        <h3 style="font-size:1.04rem; color:#e9d5ff; margin-bottom:4px;">🏆 生物（34）＋ 理化（16）＋ 地球科學（5）＋ 創客課程（4）＝ 全站 59 單元四大支柱 100% AI 彩漫大滿貫！</h3>
+        <p style="font-size:0.84rem; color:#cbd5e1;">使用自製 Antigravity 技能 <code>science-srl-lesson-kit</code>，只要輸入任一自然或創客專題名稱，即可自動產出 Word 教案、AI 日系彩漫學習單、互動實驗室、原理模擬器、線上簡報與 GitHub Pages！</p>
       </div>
       <div class="btn-row" style="margin:0;">
-        <a class="btn sky" href="https://otterlin.github.io/phychem-srl-hub/sim-lab/?unit=laser-cutting">🔬 開啟 57 單元原理模擬實驗室</a>
+        <a class="btn sky" href="https://otterlin.github.io/phychem-srl-hub/sim-lab/?unit=onshape-3d">🔬 開啟 59 單元原理模擬實驗室</a>
         <a class="btn purple" href="https://otterlin.github.io/reaction-lesson-hub/downloads/science-srl-lesson-kit.zip" download>⬇️ 下載技能包 ZIP</a>
       </div>
     </section>
@@ -647,6 +660,36 @@
         keyPdf: 'https://otterlin.github.io/maker-srl-hub/laser-cutting-lesson-hub/downloads/' + encodeURIComponent('02_雷射切割原理、2D 向量設計、割縫補償與卡榫機構實務_漫畫任務自主學習單_教師參考答案版.pdf'),
         signPdf: 'https://otterlin.github.io/maker-srl-hub/laser-cutting-lesson-hub/downloads/' + encodeURIComponent('03_公開授課觀課簽到單.pdf'),
         pptxUrl: 'https://otterlin.github.io/maker-srl-hub/laser-cutting-lesson-hub/downloads/' + encodeURIComponent('01_雷射切割原理、2D 向量設計、割縫補償與卡榫機構實務_圖解教學簡報.pptx')
+      },
+      {
+        id: 'onshape-3d', omrId: 58, sem: 'live', ch: 'm-cad', theme: 'sky',
+        chap: '創客專題 03｜Onshape 實戰教材（Ch1～5・7～8・3DP 認證）',
+        title: '📐 Onshape 3D 繪圖與機構組裝實戰（馬克杯・凸輪模擬・608ZZ 陀螺）',
+        comic: '📐 原創 AI 日系彩漫：《雲端 CAD 特訓班：從小動物薄殼、曲線馬克杯到凸輪機構與 608ZZ 指尖陀螺》',
+        desc: '五組 608ZZ 軸承孔徑公差實測、3 關馬克杯旋轉掃出／Assembly 四結合／獨立 STL 匯出排序、8 格特徵結合填圖，以及 3 模式 Onshape 特徵工廠與凸輪即時動態模擬器！',
+        pills: ['🧩 擠出新/新增與薄殼', '☕ 旋轉掃出馬克杯', '⚙️ 凸輪四結合動畫', '🎨 原創AI彩漫單'],
+        hubUrl: 'https://otterlin.github.io/maker-srl-hub/onshape-3d-lesson-hub/',
+        labUrl: 'https://otterlin.github.io/maker-srl-hub/onshape-3d-lab/',
+        orderParam: 'order', labelParam: 'label',
+        wsPdf: 'https://otterlin.github.io/maker-srl-hub/onshape-3d-lesson-hub/downloads/' + encodeURIComponent('01_Onshape 3D 繪圖、進階特徵與機構動態組裝實務_漫畫任務自主學習單.pdf'),
+        keyPdf: 'https://otterlin.github.io/maker-srl-hub/onshape-3d-lesson-hub/downloads/' + encodeURIComponent('02_Onshape 3D 繪圖、進階特徵與機構動態組裝實務_漫畫任務自主學習單_教師參考答案版.pdf'),
+        signPdf: 'https://otterlin.github.io/maker-srl-hub/onshape-3d-lesson-hub/downloads/' + encodeURIComponent('03_公開授課觀課簽到單.pdf'),
+        pptxUrl: 'https://otterlin.github.io/maker-srl-hub/onshape-3d-lesson-hub/downloads/' + encodeURIComponent('01_Onshape 3D 繪圖、進階特徵與機構動態組裝實務_圖解教學簡報.pptx')
+      },
+      {
+        id: 'onshape-laser', omrId: 59, sem: 'live', ch: 'm-cad', theme: 'teal',
+        chap: '創客專題 04｜Onshape 實戰教材（Ch6 三角龍拼圖・Ch7 雷切 1:1 DXF）',
+        title: '🦕 Onshape 雷切繪圖實戰（三角龍立體拼圖・點垂直斜面與 1:1 DXF）',
+        comic: '🦕 原創 AI 日系彩漫：《三角龍拼圖工坊：從插圖描邊、空間虛擬斜面、半透明開槽到 1:1 DXF 零誤差雷切》',
+        desc: '五組 3 mm 木板 Kerf 槽寬實測、3 關插圖描繪轉移／點垂直斜面合併範圍／工程圖 1:1 刪框 DXF 排序、8 格雷切 CAD 填圖，以及 3 模式十字卡榫・斜面防誤切與 DXF 防呆模擬器！',
+        pills: ['🦕 三角龍3D對稱擠出', '📐 點垂直斜面與合併範圍', '📄 刪框1:1匯出DXF', '🎨 原創AI彩漫單'],
+        hubUrl: 'https://otterlin.github.io/maker-srl-hub/onshape-laser-lesson-hub/',
+        labUrl: 'https://otterlin.github.io/maker-srl-hub/onshape-laser-lab/',
+        orderParam: 'order', labelParam: 'label',
+        wsPdf: 'https://otterlin.github.io/maker-srl-hub/onshape-laser-lesson-hub/downloads/' + encodeURIComponent('01_Onshape 雷切繪圖、立體動物拼圖與 1_1 DXF 輸出實務_漫畫任務自主學習單.pdf'),
+        keyPdf: 'https://otterlin.github.io/maker-srl-hub/onshape-laser-lesson-hub/downloads/' + encodeURIComponent('02_Onshape 雷切繪圖、立體動物拼圖與 1_1 DXF 輸出實務_漫畫任務自主學習單_教師參考答案版.pdf'),
+        signPdf: 'https://otterlin.github.io/maker-srl-hub/onshape-laser-lesson-hub/downloads/' + encodeURIComponent('03_公開授課觀課簽到單.pdf'),
+        pptxUrl: 'https://otterlin.github.io/maker-srl-hub/onshape-laser-lesson-hub/downloads/' + encodeURIComponent('01_Onshape 雷切繪圖、立體動物拼圖與 1_1 DXF 輸出實務_圖解教學簡報.pptx')
       }
     ];
 
@@ -705,7 +748,7 @@
       }
 
       const shownLive = LIVE_UNITS.filter(u => activeFilter === 'all' || activeFilter === 'live' || u.sem === activeFilter || u.ch === activeFilter);
-      const shownPlan = (activeFilter === 'live' || activeFilter === 'm-fab') ? [] : PLANNED_UNITS.filter(u => activeFilter === 'all' || u.sem === activeFilter);
+      const shownPlan = (activeFilter === 'live' || activeFilter === 'm-fab' || activeFilter === 'm-cad') ? [] : PLANNED_UNITS.filter(u => activeFilter === 'all' || u.sem === activeFilter);
 
       document.getElementById('liveSection').style.display = shownLive.length ? 'block' : 'none';
       document.getElementById('planSection').style.display = shownPlan.length ? 'block' : 'none';
@@ -737,7 +780,7 @@
               <a class="btn outline" href="https://otterlin.github.io/phychem-srl-hub/slides/?unit=${u.id}" target="_blank" style="border-color:#facc15; color:#fef08a; background:rgba(250,204,21,0.14);">🖥️ 互動簡報</a>
               <a class="btn outline" href="${withApi(u.labUrl, u.orderParam)}" target="_blank" style="border-color:#f472b6; color:#fbcfe8;">🧠 3關排序</a>
               <a class="btn outline" href="${withApi(u.labUrl, u.labelParam)}" target="_blank" style="border-color:#2dd4bf; color:#99f6e4;">🩻 8格填圖</a>
-              <a class="btn outline" href="${u.wsPdf}" target="_blank">📄 彩漫學習單</a>
+              <a class="btn outline" href="${u.wsPdf}" target="_blank">📄 AI彩漫學習單</a>
               <a class="btn outline" href="${onlineQuizUrl}" target="_blank" style="border-color:#4ade80; color:#86efac;">📱 線上測驗</a>
               <a class="btn outline" href="${quizPdf}" target="_blank" style="border-color:#facc15; color:#fde047;">📝 紙本畫卡卷</a>
             </div>

@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Onshape 雷切繪圖、立體動物拼圖與 1:1 DXF 輸出實務｜學生互動實驗室 × 排序遊戲 × 填圖錯題診斷</title>
+  <style>
+    :root {
+      --bg:#0b1120; --card:rgba(18,26,42,0.95); --text:#f8fafc; --muted:#94a3b8;
+      --blue:#38bdf8; --green:#4ade80; --pink:#f472b6; --teal:#2dd4bf; --amber:#facc15; --red:#ff3b5c;
+    }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:"Segoe UI","PingFang TC","Microsoft JhengHei",sans-serif; background:radial-gradient(circle at 50% 0%,#172554 0%,#0b1120 68%); color:var(--text); min-height:100vh; padding-bottom:40px; }
+    header { background:rgba(10,15,28,0.96); border-bottom:1px solid rgba(255,255,255,0.12); padding:12px 20px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; }
+    header h1 { font-size:1.15rem; color:#fff; }
+    header p { font-size:0.76rem; color:var(--muted); }
+    .bar { background:rgba(15,23,42,0.94); border-bottom:1px solid rgba(255,255,255,0.1); padding:9px 18px; display:flex; justify-content:center; align-items:center; gap:10px; flex-wrap:wrap; }
+    .mode-switch { display:inline-flex; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.16); border-radius:999px; padding:4px; gap:4px; flex-wrap:wrap; }
+    .mode-btn { border:none; background:transparent; color:var(--muted); padding:7px 15px; border-radius:999px; font-size:0.86rem; font-weight:700; cursor:pointer; font-family:inherit; }
+    .mode-btn.act-exp { background:linear-gradient(135deg,#22c55e,#16a34a); color:#052e16; }
+    .mode-btn.act-ord { background:linear-gradient(135deg,#f472b6,#ec4899); color:#2b0518; }
+    .mode-btn.act-lbl { background:linear-gradient(135deg,#2dd4bf,#0d9488); color:#042f2e; }
+    .student-bar { display:inline-flex; gap:6px; align-items:center; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.16); border-radius:999px; padding:4px 10px; }
+    .student-bar input { background:transparent; border:none; color:#fff; outline:none; font-size:0.84rem; font-weight:700; }
+    .wrap { max-width:980px; margin:18px auto; padding:0 16px; }
+    .panel { display:none; background:var(--card); border:1px solid rgba(255,255,255,0.14); border-radius:18px; padding:20px 22px; box-shadow:0 18px 50px rgba(0,0,0,0.6); }
+    .panel.active { display:block; }
+    .btn { display:inline-flex; align-items:center; gap:5px; padding:8px 14px; border-radius:9px; border:none; font-size:0.84rem; font-weight:700; cursor:pointer; font-family:inherit; }
+    .btn.primary { background:linear-gradient(135deg,#38bdf8,#2563eb); color:#fff; }
+    .btn.green { background:linear-gradient(135deg,#22c55e,#16a34a); color:#052e16; }
+    .btn.pink { background:linear-gradient(135deg,#f472b6,#ec4899); color:#2b0518; }
+    .btn.teal { background:linear-gradient(135deg,#2dd4bf,#0d9488); color:#042f2e; }
+    .btn.outline { background:rgba(255,255,255,0.08); color:#f8fafc; border:1px solid rgba(255,255,255,0.18); }
+    .btn-row { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; justify-content:center; }
+    .grid-5 { display:grid; grid-template-columns:repeat(5,1fr); gap:10px; margin:14px 0; }
+    .grid-3 { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:12px 0; }
+    .grid-4 { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin:12px 0; }
+    .grid-2 { display:grid; grid-template-columns:repeat(2,1fr); gap:14px; margin:12px 0; }
+    .trial-box { background:rgba(255,255,255,0.04); border:1px solid rgba(74,222,128,0.35); border-radius:12px; padding:10px; text-align:center; }
+    .trial-box input { width:100%; background:#0b1120; border:1px solid rgba(255,255,255,0.22); border-radius:8px; color:#fff; font-size:1.1rem; font-weight:800; text-align:center; padding:6px; margin-top:6px; }
+    .kpi { background:rgba(15,23,42,0.85); border:1px solid rgba(255,255,255,0.12); border-radius:12px; padding:10px; text-align:center; }
+    .kpi .k-v { font-size:1.35rem; font-weight:800; margin-top:3px; color:var(--blue); }
+    .slots-wrap { display:flex; flex-wrap:wrap; align-items:center; gap:6px; background:rgba(10,15,28,0.75); border:1px dashed rgba(244,114,182,0.45); border-radius:12px; padding:12px; margin:10px 0; min-height:78px; }
+    .slot { flex:1 1 115px; min-height:62px; background:rgba(255,255,255,0.04); border:1.5px dashed rgba(148,163,184,0.4); border-radius:10px; padding:6px; text-align:center; cursor:pointer; }
+    .slot.filled { border-style:solid; border-color:var(--pink); background:rgba(236,72,153,0.15); }
+    .slot.ok { border-color:var(--green)!important; background:rgba(34,197,94,0.2)!important; }
+    .slot.err { border-color:var(--red)!important; background:rgba(239,68,68,0.22)!important; }
+    .bank { display:flex; flex-wrap:wrap; gap:8px; padding:10px; background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.1); border-radius:12px; margin:10px 0; }
+    .chip { background:#1e293b; border:1.5px solid rgba(56,189,248,0.5); color:#fff; border-radius:9px; padding:7px 12px; font-size:0.84rem; font-weight:700; cursor:pointer; }
+    .chip:hover { border-color:var(--amber); }
+    .feedback { padding:11px 14px; border-radius:11px; margin:10px 0; font-size:0.86rem; line-height:1.5; display:none; }
+    .feedback.show { display:block; }
+    .feedback.ok { background:rgba(34,197,94,0.16); border:1px solid var(--green); color:#dcfce7; }
+    .feedback.err { background:rgba(239,68,68,0.16); border:1px solid var(--red); color:#fee2e2; }
+    .lbl-card { background:rgba(15,23,42,0.85); border:1px solid rgba(45,212,191,0.3); border-radius:14px; padding:12px; }
+    .lbl-slot { background:rgba(15,23,42,0.92); border:1.8px dashed rgba(45,212,191,0.6); border-radius:10px; padding:8px 10px; margin-bottom:8px; cursor:pointer; display:flex; justify-content:space-between; align-items:center; gap:8px; }
+    .lbl-slot.sel { border-style:solid; border-color:var(--amber); box-shadow:0 0 10px rgba(250,204,21,0.4); }
+    .lbl-slot.filled { border-style:solid; border-color:var(--teal); background:rgba(13,148,136,0.22); }
+    .lbl-slot.ok { border-color:var(--green)!important; background:rgba(34,197,94,0.22)!important; }
+    .lbl-slot.err { border-color:var(--red)!important; background:rgba(239,68,68,0.24)!important; }
+    .modal-bg { position:fixed; inset:0; background:rgba(5,10,22,0.9); display:none; align-items:center; justify-content:center; z-index:70; padding:16px; }
+    .modal-bg.open { display:flex; }
+    .dash { background:#0f172a; border:1px solid rgba(56,189,248,0.45); border-radius:18px; width:min(98vw,1080px); max-height:92vh; overflow-y:auto; padding:18px 20px; }
+    table { width:100%; border-collapse:collapse; font-size:0.8rem; margin-top:10px; }
+    th, td { padding:7px; text-align:center; border-bottom:1px solid rgba(255,255,255,0.08); white-space:nowrap; }
+    th { background:rgba(30,41,59,0.9); color:#7dd3fc; }
+    @media (max-width:760px) { .grid-5,.grid-4,.grid-2 { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div><h1 id="labTitle"></h1><p id="labSub"></p></div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <button class="btn primary" id="openDashBtn" type="button">📊 全班統計與錯題人數看板</button>
+    </div>
+  </header>
+
+  <div class="bar">
+    <div class="mode-switch">
+      <button class="mode-btn act-exp" data-mode="exp">📏 實驗五次登錄</button>
+      <button class="mode-btn" data-mode="order">🧠 科學路徑排序遊戲</button>
+      <button class="mode-btn" data-mode="label">🩻 8 格圖解填圖測驗</button>
+    </div>
+    <div class="student-bar">
+      <span>👤</span>
+      <input id="seatInput" style="width:66px;" placeholder="座號" maxlength="10" />
+      <input id="nameInput" style="width:108px;" placeholder="請輸入姓名" maxlength="16" />
+    </div>
+  </div>
+
+  <div class="wrap">
+    <!-- MODE 1: 5-Trial Experiment Logger -->
+    <section class="panel active" id="panel-exp">
+      <h2 id="expTitle" style="color:var(--green);"></h2>
+      <p id="expDesc" style="font-size:0.86rem; color:var(--muted); margin-top:4px;"></p>
+      <div class="grid-5" id="expInputs"></div>
+      <div class="grid-4">
+        <div class="kpi"><div style="font-size:0.75rem;color:var(--muted);">五次平均</div><div class="k-v" id="expAvg" style="color:var(--green);">--</div></div>
+        <div class="kpi"><div style="font-size:0.75rem;color:var(--muted);">標準差 SD</div><div class="k-v" id="expSd">--</div></div>
+        <div class="kpi"><div style="font-size:0.75rem;color:var(--muted);">第 5 － 第 1 次</div><div class="k-v" id="expDiff">--</div></div>
+        <div class="kpi"><div style="font-size:0.75rem;color:var(--muted);">趨勢判讀</div><div class="k-v" id="expHint" style="font-size:0.86rem;color:var(--amber);">輸入 5 次計算</div></div>
+      </div>
+      <div class="feedback" id="expMsg"></div>
+      <div class="btn-row">
+        <button class="btn green" id="uploadExpBtn" type="button">☁️ 上傳五次數據至全班看板</button>
+        <button class="btn outline" id="fillSampleBtn" type="button">🧪 填入範例數值</button>
+        <button class="btn outline" id="clearExpBtn" type="button">🧹 清空</button>
+      </div>
+    </section>
+
+    <!-- MODE 2: 4-Stage Ordering Game -->
+    <section class="panel" id="panel-order">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <h2 style="color:var(--pink);">🧠 科學流程／路徑排序大挑戰（3 關）</h2>
+        <button class="btn outline" id="ordOpenDashBtn" type="button" style="border-color:var(--pink); color:#fbcfe8;">📊 查看全班正確率</button>
+      </div>
+      <div class="grid-3" id="ordTabs"></div>
+      <div style="background:rgba(15,23,42,0.85); border:1px solid rgba(244,114,182,0.3); border-radius:12px; padding:12px;">
+        <strong id="ordTitle" style="font-size:1rem; color:#fff;"></strong>
+        <p id="ordDesc" style="font-size:0.85rem; color:#cbd5e1; margin-top:4px;"></p>
+        <div id="ordTrap" style="font-size:0.78rem; color:var(--amber); margin-top:4px;"></div>
+      </div>
+      <div class="slots-wrap" id="ordSlots"></div>
+      <div class="bank" id="ordBank"></div>
+      <div class="feedback" id="ordFb"></div>
+      <div class="btn-row">
+        <button class="btn pink" id="ordCheckBtn" type="button">✅ 送出本關排序檢查</button>
+        <button class="btn outline" id="ordClearBtn" type="button">🧹 清空重排</button>
+        <button class="btn green" id="ordNextBtn" type="button" style="display:none;">➡️ 下一關</button>
+        <button class="btn primary" id="ordUploadBtn" type="button" style="display:none;">☁️ 送出 3 關成績至全班看板</button>
+      </div>
+    </section>
+
+    <!-- MODE 3: 8-Blank Labeling Quiz -->
+    <section class="panel" id="panel-label">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <h2 id="lblMainTitle" style="color:var(--teal);"></h2>
+        <button class="btn outline" id="lblOpenDashBtn" type="button" style="border-color:var(--teal); color:#99f6e4;">🚨 查看各題錯題人數統計</button>
+      </div>
+            <div class="lbl-card" style="margin:12px 0; padding:12px; background:linear-gradient(135deg,#064e3b,#0f172a); border:1px solid rgba(45,212,191,0.45);">
+        <div style="font-size:0.86rem; font-weight:800; color:#99f6e4; margin-bottom:8px; text-align:center;">🦕 Onshape 三角龍雷切繪圖・虛擬斜面・半透明開槽與 1:1 DXF 輸出 8 格全架構圖</div>
+        <svg viewBox="0 0 900 320" style="width:100%; height:auto; max-height:320px; display:block; margin:0 auto;" xmlns="http://www.w3.org/2000/svg">
+          <rect x="0" y="0" width="900" height="320" rx="14" fill="#091526"/>
+          <rect x="18" y="16" width="424" height="288" rx="12" fill="#042f2e" stroke="#2dd4bf" stroke-width="2"/>
+          <text x="230" y="42" fill="#99f6e4" font-size="14" font-weight="bold" text-anchor="middle">插圖定標、空間虛擬平面與姿態調整（①～④）</text>
+          <rect x="34" y="56" width="392" height="52" rx="10" fill="#064e3b" stroke="#4ade80" stroke-width="1.8"/>
+          <circle cx="58" cy="82" r="13" fill="#16a34a"/><text x="58" y="87" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle">①</text>
+          <text x="80" y="78" fill="#dcfce7" font-size="12.2" font-weight="bold">【插入影像】定標 120 mm＋腳齊 Top＋【對稱擠出 3 mm】</text>
+          <text x="80" y="97" fill="#86efac" font-size="11">依實測木板厚度 3D 對稱擠出，站立零誤差！</text>
+          <rect x="34" y="116" width="392" height="52" rx="10" fill="#172554" stroke="#60a5fa" stroke-width="1.6"/>
+          <circle cx="58" cy="142" r="13" fill="#2563eb"/><text x="58" y="147" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle">②</text>
+          <text x="80" y="138" fill="#e0f2fe" font-size="12.2" font-weight="bold">【偏移平面(15 mm)】建四肢＋【使用(投影)】拷貝輪廓</text>
+          <text x="80" y="157" fill="#93c5fd" font-size="11">點草圖 1 眼睛符號顯示底圖，腳底設與 Top 相切！</text>
+          <rect x="34" y="176" width="392" height="54" rx="10" fill="#312e81" stroke="#818cf8" stroke-width="1.8"/>
+          <circle cx="58" cy="203" r="13" fill="#4f46e5"/><text x="58" y="208" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle">③</text>
+          <text x="80" y="199" fill="#e0e7ff" font-size="12.2" font-weight="bold">【轉移操控器】：球型定位點當旋轉軸調奔跑腿姿！</text>
+          <text x="80" y="219" fill="#c7d2fe" font-size="11">旋轉角度後再拖曳「平面」切齊 Top 地面防翹腳！</text>
+          <rect x="34" y="238" width="392" height="56" rx="10" fill="#422006" stroke="#facc15" stroke-width="1.8"/>
+          <circle cx="58" cy="266" r="13" fill="#ca8a04"/><text x="58" y="271" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle">④</text>
+          <text x="80" y="262" fill="#fef08a" font-size="12.2" font-weight="bold">【點垂直(Point-Normal)】建構線＋端點造斜插頭盾犄角</text>
+          <text x="80" y="282" fill="#fde68a" font-size="11">突破純垂直限制，在 3D 任意斜角長出精準插片！</text>
+
+          <rect x="456" y="16" width="426" height="288" rx="12" fill="#1e1b4b" stroke="#fb923c" stroke-width="2"/>
+          <text x="669" y="42" fill="#fed7aa" font-size="14" font-weight="bold" text-anchor="middle">卡榫開槽、合併範圍與 1:1 DXF 輸出（⑤～⑧）</text>
+          <rect x="472" y="56" width="394" height="54" rx="10" fill="#431407" stroke="#fb923c" stroke-width="1.8"/>
+          <circle cx="496" cy="83" r="13" fill="#ea580c"/><text x="496" y="88" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle">⑤</text>
+          <text x="518" y="79" fill="#ffedd5" font-size="12.2" font-weight="bold">【半深十字插槽】＋【Kerf補償】：3 mm 板實畫 2.85 mm</text>
+          <text x="518" y="99" fill="#fdba74" font-size="11">兩片各切一半交疊深度，免膠水緊密卡合成型！</text>
+          <rect x="472" y="118" width="394" height="52" rx="10" fill="#3b0764" stroke="#c084fc" stroke-width="1.6"/>
+          <circle cx="496" cy="144" r="13" fill="#9333ea"/><text x="496" y="149" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle">⑥</text>
+          <text x="518" y="140" fill="#f3e8ff" font-size="12.2" font-weight="bold">防誤切雙技：【半透明顯示】對槽底＋鎖【合併範圍】</text>
+          <text x="518" y="159" fill="#d8b4fe" font-size="11">擠出移除必只勾目標腿／身體，絕不誤切連接塊！</text>
+          <rect x="472" y="178" width="394" height="54" rx="10" fill="#4c0519" stroke="#f43f5e" stroke-width="2"/>
+          <circle cx="496" cy="205" r="13" fill="#e11d48"/><text x="496" y="210" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle">⑦</text>
+          <text x="518" y="201" fill="#ffe4e6" font-size="12.2" font-weight="bold">工程圖雙鐵律：【刪預設圖框表格】＋鎖定尺度【1：1】</text>
+          <text x="518" y="221" fill="#fda4af" font-size="11">留框線會亂切表格；非 1:1 則全部縮放卡不進去！</text>
+          <rect x="472" y="240" width="394" height="54" rx="10" fill="#0f3d4c" stroke="#22d3ee" stroke-width="1.8"/>
+          <circle cx="496" cy="267" r="13" fill="#0891b2"/><text x="496" y="272" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle">⑧</text>
+          <text x="518" y="263" fill="#cffafe" font-size="12.2" font-weight="bold">斜面件改【置入草圖符號】→ 右鍵標籤【匯出 DXF】！</text>
+          <text x="518" y="283" fill="#a5f3fc" font-size="11">防斜角投影變短！上雷切機必禁 PVC、開抽風不離人！</text>
+        </svg>
+      </div>
+      <div class="grid-2">
+        <div class="lbl-card">
+          <strong id="lblLeftTitle" style="color:#99f6e4; display:block; margin-bottom:10px;"></strong>
+          <div id="lblLeftSlots"></div>
+        </div>
+        <div class="lbl-card">
+          <strong id="lblRightTitle" style="color:#7dd3fc; display:block; margin-bottom:10px;"></strong>
+          <div id="lblRightSlots"></div>
+        </div>
+      </div>
+      <div style="font-size:0.8rem; color:#fde047; margin-top:6px;">🏷️ 名詞牌庫（點選標籤即可依序填入選中空格；點已填空格可收回）：</div>
+      <div class="bank" id="lblBank"></div>
+      <div class="feedback" id="lblFb"></div>
+      <div class="btn-row">
+        <button class="btn teal" id="lblCheckBtn" type="button">✅ 送出 8 格填圖批改</button>
+        <button class="btn primary" id="lblUploadBtn" type="button" style="display:none;">☁️ 送出至全班錯題人數統計</button>
+        <button class="btn outline" id="lblClearBtn" type="button">🧹 清空重填</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- Unified Class Dashboard Modal -->
+  <div class="modal-bg" id="dashModal">
+    <div class="dash">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+        <h2 style="font-size:1.15rem;">📊 全班即時統計看板（實驗趨勢 × 路徑正確率 × 填圖錯題人數）</h2>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="btn outline" id="dashRefreshBtn" type="button">⟳ 同步雲端</button>
+          <button class="btn outline" id="dashDemoBtn" type="button">🧪 預覽 20 人示範數據</button>
+          <button class="btn outline" id="dashCsvBtn" type="button">📥 匯出錯題 CSV</button>
+          <button class="btn outline" id="closeDashBtn" type="button" style="border-color:var(--red); color:#ff7b93;">✕ 關閉</button>
+        </div>
+      </div>
+      <div class="btn-row" style="justify-content:flex-start; margin-bottom:12px;" id="dashTabs">
+        <button class="btn primary" data-dt="label" type="button">🩻 填圖各題錯題人數</button>
+        <button class="btn outline" data-dt="order" type="button">🧠 排序測驗正確率</button>
+        <button class="btn outline" data-dt="exp" type="button">📏 實驗五次趨勢</button>
+      </div>
+      <div id="dashContent"></div>
+    </div>
+  </div>
+
+  <script>
+    const UNIT_CONFIG = {"unit_id": "maker-u04-onshape-laser", "grade": "國中創客與生活科技（自主學習專題・Onshape 實戰系列）", "chapter": "創客專題 04｜Onshape 雷切繪圖全實戰：插圖描繪・偏移與點垂直斜面・半深卡榫合併範圍與 1:1 DXF 輸出", "title": "Onshape 雷切繪圖、立體動物拼圖與 1:1 DXF 輸出實務", "subtitle": "依據《動手入門 Onshape 3D 繪圖到機構製作》第 6～7 章編製｜自主學習四學公開課完整套件", "comic_theme": "三角龍拼圖工坊：從插圖描邊、空間虛擬斜面、半透明開槽到 1:1 DXF 零誤差雷切", "teacher_placeholder": "____________", "class_placeholder": "創客 ____ 班", "online_urls": {"portal": "https://otterlin.github.io/maker-srl-hub/onshape-laser-lesson-hub/", "lab": "https://otterlin.github.io/maker-srl-hub/onshape-laser-lab/"}, "learning_objectives": ["能運用 Onshape【插入影像（Insert Image）】與尺寸定標（如 120 mm）對齊 Top 地面，搭配【不規則曲線（Spline）】封閉輪廓與【對稱擠出＝實測板厚（3 mm）】在 3D 空間建構雷切平板零件。", "能建立【偏移平面（Offset Plane）】繪製四肢並以【使用（投影/轉換）】、【轉移（Transform 球型旋轉中心）】與 Top 平面相切調整奔跑姿態，更能以建構線搭配【點垂直（Point-Normal）】虛擬平面建立傾斜的三角龍頭盾與犄角！", "能切換【半透明顯示】精準設計兩片各切一半深度的【3 mm 十字插接卡榫槽】，執行擠出移除時正確指定【合併範圍（Merge Scope）】避免誤切他件，並透過【建立工程圖 → 刪預設框線 → 鎖定尺度 1：1 → 插入視圖／草圖符號 → 匯出 DXF】無縫銜接雷射切割機！"], "misconceptions": [{"myth": "既然要用雷射切割切 2D 平板拼圖，那就只能用平面繪圖軟體盲猜卡榫位置，沒辦法先在 Onshape 3D 裡看立體效果？", "truth": "課本第 6 章最大亮點！在 Onshape 中把每一片木板【擠出成實際板厚 3 mm】並在 3D 空間組裝設計，不只可以直接用「半透明」對準每條 3 mm 卡榫深度、用「點垂直」建出傾斜頭盾與犄角，還能在切割前 100% 確認站立平穩零碰撞！"}, {"myth": "在 Onshape 對右腿切開 3 mm 連接卡榫槽時，按「擠出 → 移除」直接打勾就好，不用管下面的「合併範圍（Merge Scope）」？", "truth": "課本 p.131 超級常見大災難！若沒手動點選「合併範圍」只勾選兩隻右腿，擠出移除會順便把垂直交錯的「連接拼塊」或身體一起貫穿削斷，切出來整個插槽變成一個大空洞完全卡不住！"}, {"myth": "在 Onshape 按「建立工程圖」並排好所有零件視圖後，直接匯出 DXF 就能丟進雷切機完美切出原尺寸三角龍？", "truth": "課本 p.134～138 三大輸出致命地雷！若沒【① 框選刪除預設圖框與表格】雷切機會把整張紙框切碎；若沒在圖頁屬性把尺度改成【② 嚴格 1：1】切出來全部等比縮放卡不進 3 mm 木板；若頭盾／犄角在斜面上沒改用【③ 置入草圖符號或正視角】切出來的形狀會因投影斜看而變短報廢！"}], "four_learning_flow": [{"phase": "學生自學", "minutes": 5, "color": "#0284C7", "title": "三角龍立體拼圖定標・3D 預組裝再展平 2D 雷切的超能力", "student_action": "觀察課本 Ch6 三角龍雷切實體拼圖（身體、四肢、前後連接片、斜插頭盾與犄角），閱讀《三角龍拼圖工坊》彩漫，思考「如何確保傾斜的頭盾切出來尺寸不歪、四隻腳能穩穩站在桌面上？」並定標。", "teacher_action": "示範 Onshape「插入影像定標 120 mm → 3 mm 對稱擠出 → 工程圖 1:1 匯出 DXF」全流程，點出 3D 設計轉 2D 雷切的零誤差優勢。"}, {"phase": "組內共學", "minutes": 18, "color": "#16A34A", "title": "五組卡榫插槽寬度（2.75→3.15 mm）對 3.00 mm 木板十字插接緊度實測", "student_action": "游標卡尺實測 3.00 mm 椴木板，在 Onshape 設計 5 組插槽寬度（2.75、2.85、2.95、3.05、3.15 mm）並以 1:1 工程圖匯出 DXF 雷切測試插接組裝推力（95 → 42 → 16 → 3 → 0 N），找出補償 Kerf（~0.15 mm）後最穩固的黃金插槽寬（約 2.85 mm）！", "teacher_action": "巡視引導各組理解：雷切會燒掉約 0.15 mm 割縫，因此 3.00 mm 木板在 Onshape 畫約 2.85 mm 槽寬切完實測剛好 3.00 mm 緊密卡死！"}, {"phase": "組間互學", "minutes": 12, "color": "#7C3AED", "title": "3 關 Onshape 雷切繪圖 SOP 排序 × 8 格空間斜面與 DXF 防呆填圖", "student_action": "挑戰 3 關「插圖描繪與四肢偏移轉移／點垂直斜面與半透明合併範圍開槽／工程圖刪框 1:1 匯出 DXF」排序與 8 格 SVG 填圖，針對高錯題跨組互學。", "teacher_action": "投影「各題錯題人數」看板，重點突破「偏移平面 vs 點垂直平面」、「半透明開槽＋合併範圍」、「刪預設框＋1:1 尺度＋斜面改插草圖」。"}, {"phase": "教師導學", "minutes": 10, "color": "#D97706", "title": "高錯題收斂・DXF 上機排版檢核與創意動物拼圖遷移", "student_action": "檢視個人 Onshape 工程圖是否已刪盡圖框表格、鎖定 1:1、所有插槽半深互扣且無漏件，完成課末 10 分鐘線上掃碼診斷。", "teacher_action": "統整「3D 建模驗組裝 → 1:1 工程圖展平 DXF → 雷切機功率速度與禁 PVC 安全」完整創客閉環，預告下節實機切割自創動物或木板遙控車！"}], "observation_dimensions": [{"title": "維度一：插圖定標與對稱板厚擠出", "desc": "能使用插入影像定標 120 mm、腳底切齊 Top 平面，並以實測木板厚度（3 mm）對稱擠出各拼塊。"}, {"title": "維度二：Kerf 槽寬實證與板厚共學", "desc": "小組完成 5 組插槽寬度實測上傳，能歸納「3.00 mm 木板扣 Kerf 畫 2.85 mm 槽」達免膠緊配合。"}, {"title": "維度三：虛擬斜面與合併範圍開槽互學", "desc": "能正確運用偏移平面、點垂直斜面、轉移操控器與半透明合併範圍開槽，並從錯題看板修正誤切。"}, {"title": "維度四：1:1 工程圖無誤匯出 DXF", "desc": "能嚴守刪除預設表格框線、鎖定圖頁尺度 1:1、斜面件置入草圖符號與匯出 DXF 四大防呆關卡。"}], "discussion_prompts": ["課本第 6 章刻意用「在 3D 裡先畫 3 mm 實體再轉工程圖 DXF」，而非直接用 2D 軟體硬畫平面拼圖，這個設計思維幫學生避免了哪些常見翻車？", "從「8 格填圖錯題看板」觀察，學生對「擠出移除時要指定合併範圍」與「工程圖刪框＋1:1 尺度」哪一項最容易忘記？可設計什麼班級上機前檢核表？", "當頭盾或犄角建立在「點垂直」斜面上時，為何直接用工程圖標準前／右視圖插入會讓切出的木片變短？改用「置入草圖」如何徹底解決？"], "experiment": {"name": "五組 Onshape 設計槽寬（2.75→3.15 mm）對 3.00 mm 椴木板雷切十字卡榫壓入力實測（N）", "unit_label": "N", "instruction": "以游標卡尺實測椴木板實厚 3.00 mm（CO₂ 雷射實測割縫 Kerf ≈ 0.15 mm），於 Onshape 繪製 5 組插槽寬度（2.75、2.85、2.95、3.05、3.15 mm）並以 1:1 工程圖匯出 DXF 切割組裝，登錄推入組裝阻力（95 → 42 → 16 → 3 → 0 N），選出免膠穩固又不會撐裂木板的黃金設計槽寬！", "sample_values": [95, 42, 16, 3, 0], "trend_hint": "割縫會讓實際切出的槽寬比設計值多寬約 0.15 mm！設計 2.75 mm 切出 2.90 mm 過緊易裂（95 N）；設計 2.85 mm 切出剛好 3.00 mm 完美緊配（42 N）；設計 3.05 mm 以上則過寬鬆垮掉散（0～3 N）！"}, "ordering_stages": [{"id": "Q1", "shortName": "Q1 插圖描繪與四肢偏移轉移", "title": "關卡 1 / 3｜🦕 課本 6-1～6-2 實戰！排出「插圖描繪三角龍身體與四肢」正確 4 步 SOP（4 步）", "desc": "想用一張網路簡筆圖在 Onshape 中畫出雙腳切齊地面、能穩穩站立的 3 mm 木板三角龍身體與四肢，請排出正確 4 步順序！", "trapNote": "💡 課本細節：身體用「對稱擠出 3 mm」留在正中央；另一側腳用「使用（投影）」＋「轉移操控器（球型旋轉中心）」調出奔跑腳姿！", "answer": ["tri_img_scale", "tri_body_sym", "tri_offset_legs", "tri_proj_transform"], "cards": [{"id": "tri_img_scale", "label": "🖼️ 1. 【插入影像＋尺寸定標 120 mm＋腳對齊 Top 平面】：在右側平面匯入簡筆圖，鎖定作品總長並把腳底移到切齊 Top 地面！", "sub": "一開始就把腳底對齊 Top 平面，後面四隻腳就能全部以 Top 平面「相切」站平！"}, {"id": "tri_body_sym", "label": "✏️ 2. 【不規則曲線封閉描繪身體＋修剪 → 對稱擠出 3 mm】：沿圖片描出身體輪廓並修剪封閉，設定【對稱】擠出等於木板厚 3 mm！", "sub": "選「對稱（Symmetric）」讓身體正中心對齊基準面，左右四肢對稱超好畫！"}, {"id": "tri_offset_legs", "label": "📐 3. 【右側平面「偏移平面 15 mm」→ 顯示草圖 1 畫同側兩腿】：於新平面描出封閉前後腿、設底部與 Top 平面【相切】後擠出 3 mm！", "sub": "點選特徵列草圖 1 旁邊的「眼睛符號」就能再次看見底圖方便描邊！"}, {"id": "tri_proj_transform", "label": "🔄 4. 【對側偏移平面用「使用（投影）」＋「轉移操控器」調跨步】：拖曳球型定位點至大腿當旋轉軸旋轉角度，再切齊 Top 平面擠出！", "sub": "這樣左右腳既有活潑奔跑動態，切出來依然四點著地穩如泰山！"}], "explain": "插入影像定標切齊 Top 面 → 描繪身體對稱擠出 3 mm → 偏移 15 mm 畫同側兩腿 → 投影＋轉移操控器做對側奔跑腿！"}, {"id": "Q2", "shortName": "Q2 點垂直斜面與半透明開槽", "title": "關卡 2 / 3｜🧩 課本 6-2 進階！排出「傾斜頭盾犄角與精準 3 mm 卡榫開槽」4 步 SOP（4 步）", "desc": "要幫三角龍加上酷炫的斜插頭盾與犄角，並在不誤切其他零件的前提下完成四肢與連接片的精準互插凹槽，請排出正確 4 步！", "trapNote": "⚠️ 課本 p.122～131 超級重點：「點垂直」需要【一條建構線＋一個端點】；擠出移除開槽必切【半透明】並指定【合併範圍】只切目標片！", "answer": ["tri_point_norm", "tri_conn_plate", "tri_translucent_slot", "tri_remove_scope"], "cards": [{"id": "tri_point_norm", "label": "📐 1. 【建構線畫斜面軸 → 建立「點垂直」平面繪製頭盾與犄角】：點選建構線＋端點生成垂直傾斜面，畫出頭盾與犄角並擠出 3 mm！", "sub": "「點垂直（Point-Normal）」是建立任意角度立體插片的必殺技！"}, {"id": "tri_conn_plate", "label": "🔗 2. 【Front 偏移平面建前後連接拼塊＋開 3 個 3 mm 寬半深缺口】：用「使用」抓身體與左右腿位置，在連接片下半部開槽並擠出 3 mm！", "sub": "十字插接鐵律：相交的兩片木板各切掉【一半交疊深度】，插合後兩片邊緣才會完全平齊！"}, {"id": "tri_translucent_slot", "label": "👁️ 3. 【腿部建草圖 → 切換「半透明」顯示透視對齊槽底並修剪】：透視看到連接片凹槽底線，延伸兩條線到腿邊緣並用「修剪」留封閉區！", "sub": "開啟「半透明」就像開 X 光透視，卡榫起點終點零誤差對齊！"}, {"id": "tri_remove_scope", "label": "✂️ 4. 【擠出選擇「移除」＋手動指定「合併範圍（Merge Scope）」】：只勾選要被開槽的腿部／軀幹，絕不誤勾連接拼塊！", "sub": "最後別忘記身體與頭盾、犄角的交會處也要同樣開好互插槽！"}], "explain": "建構線＋點垂直畫傾斜頭盾犄角 → 建連接拼塊開半深槽 → 切半透明透視修剪腿槽 → 擠出移除並鎖定合併範圍！"}, {"id": "Q3", "shortName": "Q3 工程圖1比1排版與DXF匯出", "title": "關卡 3 / 3｜📄 課本 6-3 & 7-2 零失誤鐵律！排出「Onshape 3D 模型轉雷切 1:1 DXF」4 步 SOP（4 步）", "desc": "所有 3D 三角龍拼塊都畫好開完槽了！現在要從 Onshape 匯出 100% 原尺寸、無多餘線條的 DXF 檔案進雷射切割機，請排出正確 4 步！", "trapNote": "🚨 三大必查防呆：① 刪除工程圖預設表格外框；② 圖頁屬性鎖定尺度 1：1；③ 頭盾／犄角等斜面件改用「置入草圖符號」防投影變短！", "answer": ["dxf_create_del", "dxf_scale_1to1", "dxf_insert_views", "dxf_export_cut"], "cards": [{"id": "dxf_create_del", "label": "🗑️ 1. 【點左下「+」建立工程圖 → 框選並「刪除預設表格與圖框」】：清空畫布上所有系統內建標題欄與外框線！", "sub": "若忘記刪除圖框表格，匯入雷切軟體會連表格文字框全部當切割線亂切！"}, {"id": "dxf_scale_1to1", "label": "🎯 2. 【空白處右鍵「圖頁屬性」→ 嚴格設定尺度為【1：1】】：鎖定 100% 原始公釐尺寸，禁止任何自動縮放！", "sub": "尺度若誤留 1:2，3 mm 插槽會縮成 1.5 mm 導致全部木板插不進去！"}, {"id": "dxf_insert_views", "label": "🧩 3. 【「插入視圖」擺放所有平面件＋斜面件改選「草圖符號」置入】：切換正確視角擺齊身體四肢，傾斜的頭盾／犄角直接置入原草圖！", "sub": "斜面零件用標準正交視角投影會變短失真，直接置入該斜面草圖最精準！"}, {"id": "dxf_export_cut", "label": "🔥 4. 【右鍵工程圖標籤「匯出」→ 格式選「DXF」→ 匯入雷切軟體切割】：設定 3 mm 椴木板功率速度（如 65%・20 mm/s）與防呆順序切割組裝！", "sub": "切記：嚴禁切 PVC、開抽風水冷氣吹並全程盯機不離人！"}], "explain": "建立工程圖並刪預設框 → 圖頁屬性鎖定尺度 1:1 → 插入視圖且斜面改置入草圖 → 匯出 DXF 上雷切機切割組裝！"}], "labeling_quiz": {"title": "Onshape 雷切繪圖・虛擬斜面・半深卡榫開槽與 1:1 DXF 輸出 8 格填圖測驗", "left_panel_title": "插圖定標、空間虛擬平面與姿態調整（①～④）", "right_panel_title": "卡榫開槽、合併範圍與 1:1 DXF 輸出（⑤～⑧）", "items": [{"id": "img_top", "num": "①", "label": "【插入影像】定標(如 120 mm)＋腳底對齊【Top 平面】＋【對稱擠出＝實測板厚 3 mm】", "hint": "先在 3D 空間依真實木板厚度擠出拼塊，站立平衡與組裝精度一目了然！"}, {"id": "offset_proj", "num": "②", "label": "【偏移平面(Offset Plane)】建左右四肢＋【使用(投影/轉換)】快速複製輪廓", "hint": "點特徵列草圖旁的「眼睛符號」可再次顯示底圖輔助描邊！"}, {"id": "transform_ui", "num": "③", "label": "【轉移(Transform)操控器】：拖曳【球型定位點】當旋轉中心調整奔跑腳姿＋與 Top 相切", "hint": "用操控器微調角度後再貼齊 Top 平面，左右腿動態逼真又站得穩！"}, {"id": "point_normal", "num": "④", "label": "【點垂直(Point-Normal)虛擬平面】：靠【一條建構線＋一個端點】建立傾斜頭盾與犄角！", "hint": "讓 2D 雷切木板也能斜角立體插接，展現 3D CAD 設計雷切拼圖的威力！"}, {"id": "half_slot", "num": "⑤", "label": "【半深十字插接卡榫】＋【Kerf 槽寬補償】：兩片各切一半交疊深，3 mm 木板實畫約 2.85 mm 槽", "hint": "雷切會燒掉約 0.15 mm 割縫，微縮槽寬即可免膠水緊密卡住不鬆脫！"}, {"id": "trans_scope", "num": "⑥", "label": "開槽防誤切雙神技：切【半透明顯示】對齊槽底 → 擠出移除務必指定【合併範圍(Merge Scope)】", "hint": "若漏選合併範圍只勾腿部，會把垂直相交的連接拼塊也一起切斷！"}, {"id": "draw_1to1", "num": "⑦", "label": "建立工程圖雙鐵律：【刪除預設圖框表格】＋右鍵圖頁屬性鎖定尺度【1：1】", "hint": "忘刪圖框會把表格切下來；未設 1:1 會導致所有卡榫等比縮放報廢！"}, {"id": "sketch_dxf", "num": "⑧", "label": "斜面件改用【置入草圖符號】防投影變短 → 右鍵工程圖標籤【匯出 DXF】上雷切機！", "hint": "DXF 為標準 2D 向量切割檔；切木板前務必禁 PVC、開水冷抽風氣吹且全程盯機！"}]}, "slides": [{"title": "為什麼要用 3D Onshape 畫 2D 雷切拼圖？", "subtitle": "課本 Ch6 核心思維：先在 3D 預組裝驗證零碰撞，再 1:1 展平匯出 DXF！", "bullets": ["傳統 2D 平面軟體盲畫立體拼圖：卡榫深度與角度全靠腦補，常常切完才發現插不進、撞在一起或站不穩！", "Onshape 3D 雷切法：每一片木板都依【實測板厚（如 3 mm）】擠出實體，先在電腦組出整隻立體三角龍！", "步驟 1 插入影像定標：在右側平面建草圖 → 【插入影像】匯入簡筆參考圖 → 用「尺寸」定標 120 mm → 腳底切齊【Top 平面】", "步驟 2 身體對稱擠出：用不規則曲線（Spline）封閉描繪並修剪，擠出深度設 3 mm、方向選【對稱（Symmetric）】居中！"], "callout": "🦕 創客黃金思維：在 3D 空間設計 3 mm 實體拼塊，讓每道卡榫與地面平穩度在切之前 100% 過關！"}, {"title": "偏移平面、投影複製與「轉移操控器」雕出奔跑四肢", "subtitle": "課本 6-2 實戰：左右四肢對稱又具動態張力！", "bullets": ["【偏移平面（Offset Plane）】：右鍵右側平面建立偏移 15 mm 的平面 1，並點擊草圖 1 旁的「眼睛符號」顯示底圖方便描繪同側前後腿", "站立平穩關鍵：描繪封閉腿部曲線時，讓腳底與【Top 平面相切】，確保實體站立完全不翹腳", "對側奔跑姿態：在對稱偏移平面用【使用（投影/轉換）】快速拷貝輪廓，再啟動【轉移（Transform）】操控器！", "轉移操控器五符號：先拖曳【球型定位點】到大腿關節當旋轉軸 → 拖曳【旋轉】擺出跨步角度 → 拖曳【平面】再切齊 Top 地面！"], "callout": "🔄 課本 p.119 秘訣：先移「球型定位點」當旋轉中心，再旋轉腿部才不會整隻腳飛離身體！"}, {"title": "「點垂直」虛擬斜面：讓雷切木板長出斜插頭盾與犄角！", "subtitle": "課本 p.122～125 進階技能：突破純垂直框架的空間幾何設計", "bullets": ["想在三角龍斜背與額頭插上傾斜的頭盾與犄角，單靠標準 Front／Right／Top 三視平面無法繪製！", "回到草圖 1，用「直線＋建構線」畫出代表頭盾與犄角傾斜方向之法線段", "建立虛擬平面 → 模式改選【點垂直（Point-Normal）】，點選「一條建構線」＋「一個端點」即自動垂直生成斜面（平面 3、平面 4）！", "在斜面上直接繪製頭盾與犄角封閉草圖並擠出 3 mm，輕鬆完成霸氣立體斜插結構！"], "callout": "📐 記住數學原理：空間中「一條直線（法向量）＋ 線上一個點」即可唯一決定一個傾斜平面！"}, {"title": "半透明透視開槽 × 「合併範圍」防誤切鐵律", "subtitle": "課本 p.126～132 最關鍵成敗點：3 mm 十字卡榫零誤差互扣！", "bullets": ["建立前後連接拼塊：於 Front 偏移平面設計貫穿軀幹與左右腿的連接片，用「使用」抓 3 處位置開出【3 mm 寬・半高深度】缺口", "開啟右側顯示模式 → 切換【半透明】，直接透視看到連接片凹槽的底線位置，在腿部平面延伸修剪出互補半深缺口！", "擠出選擇【移除（Remove）】時，務必展開並手動點選【合併範圍（Merge Scope）】只勾選兩隻右腿（不可選到連接片）！", "Kerf 割縫實測秘訣：雷切約燒掉 0.15 mm，3.00 mm 木板在 Onshape 設計約【2.85 mm 槽寬】切完即可免膠水緊配合！"], "callout": "✂️ 開槽防呆口訣：「兩片各切一半深、半透明對準槽底、擠出移除必鎖合併範圍！」"}, {"title": "建立工程圖、刪框鎖定 1:1、斜面草圖與匯出 DXF", "subtitle": "課本 6-3 & 7-2 零翻車輸出 SOP：完美對接雷射切割機！", "bullets": ["步驟 1 建立工程圖並清場：點左下角「+」→「建立工程圖」→ 務必【框選刪除所有預設圖框與標題表格】！", "步驟 2 鎖定原尺寸：空白處按右鍵 →「圖頁屬性」→ 將尺度嚴格設定為【1：1】（否則所有 3 mm 卡榫全部縮放卡不進去！）", "步驟 3 擺放所有零件：「插入視圖」依序放入身體、四肢與連接片；頭盾與犄角等【斜面件】須改點選【草圖符號】直接置入原草圖防投影變短！", "步驟 4 匯出 DXF 上機：右鍵工程圖標籤 → 匯出選【DXF】→ 匯入雷切軟體設定功率速度與防跑位順序，並嚴守【禁切 PVC＋水冷抽風氣吹＋全程盯機】！"], "callout": "📄 工程圖輸出四檢查：① 刪盡圖框表格 ② 尺度 1:1 ③ 斜面改置入草圖 ④ 匯出 DXF！"}]};
+    const STORAGE_API = 'srl_gas_api_url_' + (UNIT_CONFIG.unit_id || 'default');
+    const LKEY_EXP = 'srl_loc_exp_' + (UNIT_CONFIG.unit_id || 'default');
+    const LKEY_ORD = 'srl_loc_ord_' + (UNIT_CONFIG.unit_id || 'default');
+    const LKEY_LBL = 'srl_loc_lbl_' + (UNIT_CONFIG.unit_id || 'default');
+
+    let gasApiUrl = '';
+    let cloudData = { experiment:{records:[]}, pathway:{records:[]}, labeling:{records:[]} };
+    let dashTab = 'label';
+
+    const esc = s => String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    const shuffle = a => { const x = a.slice(); for (let i=x.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[x[i],x[j]]=[x[j],x[i]];} return x; };
+    const getLoc = k => { try { return JSON.parse(localStorage.getItem(k) || '[]'); } catch(_) { return []; } };
+    const saveLoc = (k, rec) => { const l = getLoc(k); l.unshift(rec); localStorage.setItem(k, JSON.stringify(l.slice(0, 100))); };
+
+    // Init Header & Mode Switch
+    document.getElementById('labTitle').textContent = `⚡ ${UNIT_CONFIG.title}｜互動實驗室`;
+    document.getElementById('labSub').textContent = `${UNIT_CONFIG.grade} • ${UNIT_CONFIG.chapter}`;
+    function setMode(m) {
+      document.querySelectorAll('.mode-btn').forEach(b => {
+        b.className = 'mode-btn' + (b.dataset.mode === m ? (m==='exp'?' act-exp':(m==='order'?' act-ord':' act-lbl')) : '');
+      });
+      document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === `panel-${m}`));
+    }
+    document.querySelectorAll('.mode-btn').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
+
+    // --- MODE 1: Experiment ---
+    const expCfg = UNIT_CONFIG.experiment || { name:'實驗登錄', unit_label:'', instruction:'', sample_values:[10,9,8,7,6], trend_hint:'' };
+    document.getElementById('expTitle').textContent = `📏 ${expCfg.name}`;
+    document.getElementById('expDesc').textContent = expCfg.instruction;
+    document.getElementById('expInputs').innerHTML = [0,1,2,3,4].map(i => `<div class="trial-box"><label style="font-size:0.8rem;color:#bbf7d0;">第 ${i+1} 次 (${esc(expCfg.unit_label)})</label><input type="number" step="any" id="ev-${i}" placeholder="數值" /></div>`).join('');
+    const evInputs = [0,1,2,3,4].map(i => document.getElementById(`ev-${i}`));
+    function recalcExp() {
+      const vs = evInputs.map(el => parseFloat(el.value));
+      if (vs.every(v => !isNaN(v))) {
+        const avg = vs.reduce((a,b)=>a+b,0)/5;
+        const sd = Math.sqrt(vs.reduce((a,v)=>a+Math.pow(v-avg,2),0)/5);
+        const diff = vs[4] - vs[0];
+        document.getElementById('expAvg').textContent = `${avg.toFixed(1)} ${expCfg.unit_label}`;
+        document.getElementById('expSd').textContent = `±${sd.toFixed(1)}`;
+        document.getElementById('expDiff').textContent = `${diff>0?'+':''}${diff.toFixed(1)}`;
+        document.getElementById('expHint').textContent = expCfg.trend_hint || '已計算完成';
+      }
+    }
+    evInputs.forEach(el => el.addEventListener('input', recalcExp));
+    document.getElementById('fillSampleBtn').addEventListener('click', () => { (expCfg.sample_values||[240,225,212,200,190]).forEach((v,i)=>{ evInputs[i].value = v; }); recalcExp(); });
+    document.getElementById('clearExpBtn').addEventListener('click', () => { evInputs.forEach(e=>e.value=''); document.getElementById('expAvg').textContent='--'; });
+    document.getElementById('uploadExpBtn').addEventListener('click', async () => {
+      const name = document.getElementById('nameInput').value.trim(), seat = document.getElementById('seatInput').value.trim();
+      const times = evInputs.map(el => parseFloat(el.value));
+      const msg = document.getElementById('expMsg');
+      if (!name || times.some(isNaN)) { msg.className='feedback err show'; msg.textContent='⚠️ 請填妥姓名與全部 5 次數值！'; return; }
+      const avg = Number((times.reduce((a,b)=>a+b,0)/5).toFixed(1)), diff51 = Number((times[4]-times[0]).toFixed(1));
+      const rec = { seat, name, modeLabel: expCfg.name, times, avg, diff51 };
+      saveLoc(LKEY_EXP, rec);
+      if (gasApiUrl) {
+        try { await fetch(gasApiUrl, { method:'POST', redirect:'follow', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({ ...rec, mode:'experiment' }) }); } catch(_) {}
+      }
+      msg.className='feedback ok show'; msg.textContent=`✅ ${name} 的五次實驗數據（平均 ${avg} ${expCfg.unit_label}）已送出！`;
+    });
+
+    // --- MODE 2: Ordering Game (4 Stages) ---
+    const STAGES = UNIT_CONFIG.ordering_stages || [];
+    let ordIdx = 0, ordBanks = STAGES.map(s => shuffle(s.cards)), ordPlaced = STAGES.map(s => new Array(s.answer.length).fill(null));
+    let ordChecked = STAGES.map(() => false), ordFirst = STAGES.map(() => null), ordStart = Date.now();
+    function renderOrder() {
+      const st = STAGES[ordIdx]; if (!st) return;
+      const cmap = Object.fromEntries(st.cards.map(c => [c.id, c]));
+      document.getElementById('ordTabs').innerHTML = STAGES.map((s,i) => {
+        const icon = ordFirst[i]===true?'✅':(ordFirst[i]===false?'❌':(i===ordIdx?'🔵':'⚪'));
+        return `<button class="btn ${i===ordIdx?'pink':'outline'}" data-os="${i}" type="button" style="justify-content:space-between;"><span>${esc(s.shortName)}</span><span>${icon}</span></button>`;
+      }).join('');
+      document.querySelectorAll('[data-os]').forEach(b => b.addEventListener('click', () => { ordIdx = Number(b.dataset.os); renderOrder(); }));
+      document.getElementById('ordTitle').textContent = st.title;
+      document.getElementById('ordDesc').textContent = st.desc;
+      document.getElementById('ordTrap').textContent = st.trapNote || '';
+      const pl = ordPlaced[ordIdx], chk = ordChecked[ordIdx];
+      document.getElementById('ordSlots').innerHTML = pl.map((cid, i) => {
+        const c = cid ? cmap[cid] : null;
+        const cls = 'slot' + (c?' filled':'') + (chk?(cid===st.answer[i]?' ok':' err'):'');
+        return `${i>0?'<span style="color:var(--pink);font-weight:900;">➔</span>':''}<div class="${cls}" data-rm="${i}"><div style="font-size:0.7rem;color:var(--muted);">步驟 ${i+1}</div><div style="font-weight:800;font-size:0.84rem;">${c?esc(c.label):'點下方卡片'}</div></div>`;
+      }).join('');
+      document.querySelectorAll('[data-rm]').forEach(el => el.addEventListener('click', () => { pl[Number(el.dataset.rm)] = null; ordChecked[ordIdx] = false; renderOrder(); }));
+      const used = new Set(pl.filter(Boolean));
+      document.getElementById('ordBank').innerHTML = ordBanks[ordIdx].filter(c => !used.has(c.id)).map(c =>
+        `<button class="chip" data-add="${c.id}" type="button">${esc(c.label)}<div style="font-size:0.7rem;color:var(--muted);">${esc(c.sub||'')}</div></button>`
+      ).join('') || '<span style="color:var(--muted);font-size:0.82rem;">卡片已全部填入空格！</span>';
+      document.querySelectorAll('[data-add]').forEach(b => b.addEventListener('click', () => {
+        const ei = pl.indexOf(null); if (ei >= 0) { pl[ei] = b.dataset.add; ordChecked[ordIdx] = false; renderOrder(); }
+      }));
+      const fb = document.getElementById('ordFb');
+      if (chk) {
+        const ok = pl.every((id, i) => id === st.answer[i]);
+        fb.className = 'feedback show ' + (ok ? 'ok' : 'err');
+        fb.innerHTML = (ok ? '<strong>🎉 本關排序完全正確！</strong> ' : '<strong>❌ 部分順序有誤！</strong> ') + `<br/>💡 解析：${esc(st.explain)}`;
+      } else fb.className = 'feedback';
+      document.getElementById('ordNextBtn').style.display = (chk && ordIdx < STAGES.length - 1) ? 'inline-flex' : 'none';
+      document.getElementById('ordUploadBtn').style.display = ordFirst.every(v => v !== null) ? 'inline-flex' : 'none';
+    }
+    document.getElementById('ordCheckBtn').addEventListener('click', () => {
+      const st = STAGES[ordIdx], pl = ordPlaced[ordIdx];
+      if (pl.some(v => v === null)) { const fb=document.getElementById('ordFb'); fb.className='feedback show err'; fb.textContent='⚠️ 請將全部空格排滿再送出檢查！'; return; }
+      const ok = pl.every((id, i) => id === st.answer[i]);
+      ordChecked[ordIdx] = true;
+      if (ordFirst[ordIdx] === null) ordFirst[ordIdx] = ok;
+      renderOrder();
+    });
+    document.getElementById('ordClearBtn').addEventListener('click', () => { ordPlaced[ordIdx] = new Array(STAGES[ordIdx].answer.length).fill(null); ordChecked[ordIdx] = false; renderOrder(); });
+    document.getElementById('ordNextBtn').addEventListener('click', () => { if (ordIdx < STAGES.length - 1) { ordIdx++; renderOrder(); } });
+    document.getElementById('ordUploadBtn').addEventListener('click', async () => {
+      const name = document.getElementById('nameInput').value.trim(), seat = document.getElementById('seatInput').value.trim();
+      const fb = document.getElementById('ordFb');
+      if (!name) { fb.className='feedback show err'; fb.textContent='⚠️ 請先於上方輸入姓名！'; return; }
+      const results = ordFirst.map(Boolean), cc = results.filter(Boolean).length, acc = Math.round((cc / STAGES.length) * 100);
+      const mis = STAGES.filter((_,i)=>!results[i]).map(s=>s.shortName).join('、') || '✨ 全對';
+      const rec = { seat, name, results, correctCount: cc, accuracy: acc, durationSec: Math.floor((Date.now()-ordStart)/1000), misconception: mis };
+      saveLoc(LKEY_ORD, rec);
+      if (gasApiUrl) { try { await fetch(gasApiUrl, { method:'POST', redirect:'follow', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({ type:'pathway', ...rec }) }); } catch(_) {} }
+      fb.className='feedback show ok'; fb.textContent=`🎉 ${name} 的排序測驗（${cc}/${STAGES.length} 題正確，${acc}%）已送出至全班看板！`;
+    });
+
+    // --- MODE 3: 8-Blank Labeling Quiz (With Wrong-Count Analytics) ---
+    const LCFG = UNIT_CONFIG.labeling_quiz || { title:'8 格填圖測驗', items:[] };
+    const LITEMS = LCFG.items || [];
+    const LMAP = Object.fromEntries(LITEMS.map(it => [it.id, it]));
+    let lblBank = shuffle(LITEMS), lblPlaced = new Array(LITEMS.length).fill(null), lblSel = 0, lblChecked = false, lblFirst = null, lblStart = Date.now();
+    document.getElementById('lblMainTitle').textContent = `🩻 ${LCFG.title}`;
+    document.getElementById('lblLeftTitle').textContent = LCFG.left_panel_title || '區塊一（①～③ ＋ ⑦）';
+    document.getElementById('lblRightTitle').textContent = LCFG.right_panel_title || '區塊二（④～⑥ ＋ ⑧）';
+
+    function renderLabelQuiz() {
+      const makeSlotHtml = idx => {
+        const it = LITEMS[idx]; if (!it) return '';
+        const pid = lblPlaced[idx], pObj = pid ? LMAP[pid] : null;
+        const ok = lblChecked && pid === it.id, err = lblChecked && pid !== it.id;
+        const cls = 'lbl-slot' + (pObj?' filled':'') + (idx===lblSel&&!lblChecked?' sel':'') + (ok?' ok':'') + (err?' err':'');
+        return `<div class="${cls}" data-ls="${idx}"><div><strong style="color:#5eead4;">${esc(it.num)}</strong> <span style="font-size:0.76rem;color:var(--muted);">(${esc(it.hint)})</span></div><div style="text-align:right;"><strong style="color:#fff;">${pObj?esc(pObj.label):'點擊填入'}</strong>${err?`<div style="font-size:0.7rem;color:#fde047;">正解：${esc(it.label)}</div>`:''}</div></div>`;
+      };
+      document.getElementById('lblLeftSlots').innerHTML = [0,1,2,6].map(makeSlotHtml).join('');
+      document.getElementById('lblRightSlots').innerHTML = [3,4,5,7].map(makeSlotHtml).join('');
+      document.querySelectorAll('[data-ls]').forEach(el => el.addEventListener('click', () => {
+        const i = Number(el.dataset.ls);
+        if (lblPlaced[i]) { lblPlaced[i] = null; lblSel = i; lblChecked = false; } else { lblSel = i; }
+        renderLabelQuiz();
+      }));
+      const used = new Set(lblPlaced.filter(Boolean));
+      document.getElementById('lblBank').innerHTML = lblBank.filter(it => !used.has(it.id)).map(it =>
+        `<button class="chip" data-lc="${it.id}" type="button">${esc(it.label)}</button>`
+      ).join('') || '<span style="color:var(--muted);font-size:0.82rem;">全部 8 張標籤已填入，請點「✅ 送出 8 格填圖批改」！</span>';
+      document.querySelectorAll('[data-lc]').forEach(b => b.addEventListener('click', () => {
+        const target = (lblSel >= 0 && !lblPlaced[lblSel]) ? lblSel : lblPlaced.indexOf(null);
+        if (target >= 0) { lblPlaced[target] = b.dataset.lc; lblChecked = false; const nx = lblPlaced.indexOf(null); lblSel = nx >= 0 ? nx : -1; renderLabelQuiz(); }
+      }));
+    }
+    document.getElementById('lblCheckBtn').addEventListener('click', () => {
+      const fb = document.getElementById('lblFb');
+      if (lblPlaced.some(v => v === null)) { fb.className='feedback show err'; fb.textContent='⚠️ 請將全部 8 格填完再批改！'; return; }
+      lblChecked = true;
+      const res = LITEMS.map((it, i) => lblPlaced[i] === it.id);
+      if (!lblFirst) lblFirst = res;
+      const cc = res.filter(Boolean).length, wc = res.length - cc;
+      const missed = LITEMS.filter((_,i)=>!res[i]).map(it=>it.short).join('、');
+      fb.className = 'feedback show ' + (wc === 0 ? 'ok' : 'err');
+      fb.innerHTML = wc === 0 ? '<strong>🎉 全部 8 格完全正確（100 分）！</strong> 請點擊送出匯入全班看板！' : `<strong>📋 批改完成：答對 ${cc}/8 格，錯 ${wc} 題（${esc(missed)}）</strong>，紅框處已顯示正確答案！`;
+      document.getElementById('lblUploadBtn').style.display = 'inline-flex';
+      renderLabelQuiz();
+    });
+    document.getElementById('lblClearBtn').addEventListener('click', () => { lblPlaced.fill(null); lblSel=0; lblChecked=false; lblFirst=null; document.getElementById('lblFb').className='feedback'; document.getElementById('lblUploadBtn').style.display='none'; renderLabelQuiz(); });
+    document.getElementById('lblUploadBtn').addEventListener('click', async () => {
+      const name = document.getElementById('nameInput').value.trim(), seat = document.getElementById('seatInput').value.trim();
+      const fb = document.getElementById('lblFb');
+      if (!name) { fb.className='feedback show err'; fb.textContent='⚠️ 請先於上方輸入姓名！'; return; }
+      const results = lblFirst.slice(0, 8), cc = results.filter(Boolean).length, wc = 8 - cc, score = Number(((cc/8)*100).toFixed(1));
+      const wrongSummary = wc ? '錯：' + LITEMS.filter((_,i)=>!results[i]).map(it=>it.short).join('、') : '✨ 8格全對';
+      const rec = { seat, name, results, correctCount: cc, wrongCount: wc, score, durationSec: Math.floor((Date.now()-lblStart)/1000), wrongSummary };
+      saveLoc(LKEY_LBL, rec);
+      if (gasApiUrl) { try { await fetch(gasApiUrl, { method:'POST', redirect:'follow', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({ type:'labeling', ...rec }) }); } catch(_) {} }
+      fb.className='feedback show ok'; fb.textContent=`🎉 ${name} 的填圖成績（答對 ${cc}/8、錯 ${wc} 題）已計入全班錯題人數統計！`;
+    });
+
+    // --- Unified Class Dashboard Modal ---
+    async function syncCloud() {
+      if (!gasApiUrl) { renderDash(); return; }
+      try {
+        const sep = gasApiUrl.includes('?') ? '&' : '?';
+        const d = await (await fetch(`${gasApiUrl}${sep}type=admin_summary&_t=${Date.now()}`, { redirect:'follow' })).json();
+        if (d.ok) cloudData = d;
+      } catch(_) {}
+      renderDash();
+    }
+    const getList = (key, locKey) => (cloudData[key] && cloudData[key].records && cloudData[key].records.length) ? cloudData[key].records : getLoc(locKey);
+    function renderDash() {
+      document.querySelectorAll('#dashTabs button').forEach(b => b.className = 'btn ' + (b.dataset.dt===dashTab?'primary':'outline'));
+      const box = document.getElementById('dashContent');
+      if (dashTab === 'label') {
+        const list = getList('labeling', LKEY_LBL), n = list.length;
+        const wc = [0,0,0,0,0,0,0,0], wNames = [[],[],[],[],[],[],[],[]];
+        list.forEach(r => (r.results||[]).slice(0,8).forEach((ok,i)=>{ if(!ok){ wc[i]++; wNames[i].push(r.name); } }));
+        const ranked = LITEMS.map((it,i)=>({ it, w:wc[i], pct:n?Math.round((wc[i]/n)*100):0, names:wNames[i] })).sort((a,b)=>b.w-a.w);
+        box.innerHTML = `<div class="grid-4"><div class="kpi"><div>作答人數</div><div class="k-v" style="color:var(--teal);">${n} 人</div></div><div class="kpi"><div>平均得分</div><div class="k-v" style="color:var(--green);">${n?(list.reduce((a,r)=>a+Number(r.score||0),0)/n).toFixed(1):'--'} 分</div></div><div class="kpi"><div>🚨 錯題最多</div><div class="k-v" style="color:#ff7b93;font-size:1rem;">${ranked[0]&&ranked[0].w>0?`${ranked[0].it.short}(錯${ranked[0].w}人)`:'無錯題'}</div></div><div class="kpi"><div>8 格全對</div><div class="k-v">${list.filter(r=>r.wrongCount===0).length} 人</div></div></div>` +
+          `<div class="grid-2">${ranked.map(x=>`<div style="background:rgba(30,41,59,0.85);border-left:4px solid ${x.pct>=30?'#ff3b5c':(x.pct>=15?'#facc15':'#4ade80')};border-radius:9px;padding:8px 10px;font-size:0.82rem;"><div style="display:flex;justify-content:space-between;"><strong>${esc(x.it.short)}</strong><strong>錯 ${x.w} 人 (${x.pct}%)</strong></div><div style="font-size:0.74rem;color:var(--muted);margin-top:3px;">答錯名單：${x.names.length?esc(x.names.join('、')):'全員答對！'}</div></div>`).join('')}</div>` +
+          (n ? `<table><thead><tr><th>座號</th><th>姓名</th>${LITEMS.map(it=>`<th>${it.num}</th>`).join('')}<th>錯題數</th><th>得分</th></tr></thead><tbody>${list.map(r=>`<tr><td>${esc(r.seat)}</td><td>${esc(r.name)}</td>${(r.results||[]).slice(0,8).map(ok=>`<td>${ok?'✅':'❌'}</td>`).join('')}<td style="color:#ff7b93;font-weight:800;">錯${r.wrongCount}題</td><td>${r.score}</td></tr>`).join('')}</tbody></table>` : '');
+      } else if (dashTab === 'order') {
+        const list = getList('pathway', LKEY_ORD), n = list.length;
+        box.innerHTML = n ? `<table><thead><tr><th>座號</th><th>姓名</th>${STAGES.map(s=>`<th>${esc(s.shortName)}</th>`).join('')}<th>正確率</th><th>診斷</th></tr></thead><tbody>${list.map(r=>`<tr><td>${esc(r.seat)}</td><td>${esc(r.name)}</td>${(r.results||[]).map(ok=>`<td>${ok?'✅':'❌'}</td>`).join('')}<td style="color:var(--pink);font-weight:800;">${r.accuracy}%</td><td>${esc(r.misconception)}</td></tr>`).join('')}</tbody></table>` : '<p style="text-align:center;color:var(--muted);padding:20px;">尚無排序測驗紀錄，可點上方「🧪 預覽 20 人示範數據」。</p>';
+      } else {
+        const list = getList('experiment', LKEY_EXP), n = list.length;
+        box.innerHTML = n ? `<table><thead><tr><th>座號</th><th>姓名</th><th>第1次</th><th>第2次</th><th>第3次</th><th>第4次</th><th>第5次</th><th>平均</th><th>第5-第1</th></tr></thead><tbody>${list.map(r=>`<tr><td>${esc(r.seat)}</td><td>${esc(r.name)}</td>${(r.times||[]).map(t=>`<td>${t}</td>`).join('')}<td style="color:var(--green);font-weight:800;">${r.avg}</td><td>${r.diff51}</td></tr>`).join('')}</tbody></table>` : '<p style="text-align:center;color:var(--muted);padding:20px;">尚無實驗數據。</p>';
+      }
+    }
+
+    function openDash(t) { dashTab = t || dashTab; document.getElementById('dashModal').classList.add('open'); syncCloud(); }
+    document.getElementById('openDashBtn').addEventListener('click', () => openDash());
+    document.getElementById('ordOpenDashBtn').addEventListener('click', () => openDash('order'));
+    document.getElementById('lblOpenDashBtn').addEventListener('click', () => openDash('label'));
+    document.getElementById('closeDashBtn').addEventListener('click', () => document.getElementById('dashModal').classList.remove('open'));
+    document.querySelectorAll('#dashTabs button').forEach(b => b.addEventListener('click', () => { dashTab = b.dataset.dt; renderDash(); }));
+    document.getElementById('dashRefreshBtn').addEventListener('click', syncCloud);
+    document.getElementById('dashDemoBtn').addEventListener('click', () => {
+      const names = ['陳品睿','林宥廷','黃語彤','張子軒','李品妍','王冠宇','吳思妤','劉承翰','蔡宜臻','楊柏翰','許芷晴','鄭宇辰','謝心語','郭秉宸','曾詠晴','洪楷翔','邱沛珊','周彥廷','徐子晴','孫浩宇'];
+      cloudData.labeling.records = names.map((nm,i)=>{ const r=[i%10!==0,i%7!==1,i%5!==2,i%4!==0,i%3!==1,i%3!==2,i%4!==1,i%4!==1]; const cc=r.filter(Boolean).length; return { seat:`${i+1}號`, name:nm, results:r, correctCount:cc, wrongCount:8-cc, score:Number(((cc/8)*100).toFixed(1)) }; });
+      cloudData.pathway.records = names.map((nm,i)=>{ const r=[i%6!==0,i%8!==1,i%4!==2,i%3!==0]; const r3=r.slice(0,3); const cc=r3.filter(Boolean).length; return { seat:`${i+1}號`, name:nm, results:r3, correctCount:cc, accuracy:Math.round((cc/3)*100), misconception:cc===4?'✨全對':'部分順序有誤' }; });
+      cloudData.experiment.records = names.map((nm,i)=>{ const sv=expCfg.sample_values||[240,225,212,200,190]; const ts=sv.map(v=>Math.round(v+(i%5)*6)); const avg=Number((ts.reduce((a,b)=>a+b,0)/5).toFixed(1)); return { seat:`${i+1}號`, name:nm, times:ts, avg, diff51:ts[4]-ts[0] }; });
+      renderDash();
+    });
+    document.getElementById('dashCsvBtn').addEventListener('click', () => {
+      const list = getList('labeling', LKEY_LBL); if (!list.length) return;
+      const wc = [0,0,0,0,0,0,0,0]; list.forEach(r => (r.results||[]).slice(0,8).forEach((ok,i)=>{ if(!ok) wc[i]++; }));
+      const rows = ['題號部位,錯題人數,錯誤率(%)', ...LITEMS.map((it,i)=>`${it.short},${wc[i]},${((wc[i]/list.length)*100).toFixed(1)}%`), '', '座號,姓名,錯題數,得分', ...list.map(r=>`${r.seat},${r.name},${r.wrongCount},${r.score}`)];
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\uFEFF'+rows.join('\r\n')],{type:'text/csv;charset=utf-8;'})); a.download = `${UNIT_CONFIG.title}_錯題人數統計.csv`; a.click();
+    });
+
+    // Boot
+    const ps = new URLSearchParams(window.location.search);
+    if (ps.get('api') && ps.get('api').startsWith('https://script.google.com/')) { gasApiUrl = ps.get('api').trim(); localStorage.setItem(STORAGE_API, gasApiUrl); }
+    else gasApiUrl = (localStorage.getItem(STORAGE_API) || '').trim();
+    renderOrder(); renderLabelQuiz();
+    if (['exp','order','label'].includes(ps.get('mode'))) setMode(ps.get('mode'));
+  </script>
+
+<footer id="site-author-footer" style="margin-top:28px; padding:14px 18px; text-align:center; font-size:0.84rem; color:#94a3b8; border-top:1px solid rgba(148,163,184,0.22); background:rgba(10,16,30,0.78); font-family:'Segoe UI','PingFang TC','Microsoft JhengHei',sans-serif;">作者：臺中市大雅國中林永祥老師｜信箱：<a href="mailto:9502@tyjh.tc.edu.tw" style="color:#7dd3fc; text-decoration:none; font-weight:700;">9502@tyjh.tc.edu.tw</a></footer>
+</body>
+</html>
