@@ -1,0 +1,1686 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>磁控摺紙手風琴燈 (Magnetic Origami Lamp) 參數化設計器</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans TC', sans-serif;
+            background-color: #0f172a;
+            color: #f8fafc;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1e293b;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #475569;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+        input[type="range"] {
+            accent-color: #f59e0b;
+        }
+        .blueprint-grid {
+            background-image: 
+                linear-gradient(to right, rgba(255,255,255,0.05) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255,255,255,0.05) 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+        .paper-grid {
+            background-image: 
+                linear-gradient(to right, rgba(0,0,0,0.06) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(0,0,0,0.06) 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #print-area, #print-area * {
+                visibility: visible;
+            }
+            #print-area {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                background: white !important;
+                color: black !important;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-amber-500 selection:text-slate-900">
+<nav id="island-return-nav" aria-label="創客創意雷切與跨島快速導覽" style="background:rgba(10,16,30,0.96);border-bottom:1px solid rgba(245,158,11,0.35);padding:8px 14px;display:flex;flex-wrap:wrap;align-items:center;gap:6px;z-index:9999;font-family:'Segoe UI','PingFang TC','Microsoft JhengHei',sans-serif;"><a href="https://otterlin.github.io/maker-srl-hub/" style="display:inline-flex;align-items:center;gap:4px;padding:4px 11px;border-radius:999px;text-decoration:none;font-size:12.5px;font-weight:700;border:1px solid;background:rgba(255,255,255,0.08);color:#fde68a;border-color:rgba(255,255,255,0.22);transition:opacity 0.15s;">🛠️ 回到創客總入口</a><a href="./index.html" style="display:inline-flex;align-items:center;gap:4px;padding:4px 11px;border-radius:999px;text-decoration:none;font-size:12.5px;font-weight:700;border:1px solid;background:rgba(255,255,255,0.08);color:#e2e8f0;border-color:rgba(148,163,184,0.3);transition:opacity 0.15s;">⚡ 創意雷切工坊總覽</a><a href="./bridge-laser.html" style="display:inline-flex;align-items:center;gap:4px;padding:4px 11px;border-radius:999px;text-decoration:none;font-size:12.5px;font-weight:700;border:1px solid;background:rgba(255,255,255,0.08);color:#e2e8f0;border-color:rgba(148,163,184,0.3);transition:opacity 0.15s;">🌉 力學橋樑</a><a href="./claw-machine.html" style="display:inline-flex;align-items:center;gap:4px;padding:4px 11px;border-radius:999px;text-decoration:none;font-size:12.5px;font-weight:700;border:1px solid;background:rgba(255,255,255,0.08);color:#e2e8f0;border-color:rgba(148,163,184,0.3);transition:opacity 0.15s;">🕹️ 夾娃娃機</a><a href="./origami-lamp.html" style="display:inline-flex;align-items:center;gap:4px;padding:4px 11px;border-radius:999px;text-decoration:none;font-size:12.5px;font-weight:700;border:1px solid;background:linear-gradient(135deg,#f59e0b,#ea580c);color:#fff;border-color:transparent;box-shadow:0 2px 10px rgba(245,158,11,0.35);transition:opacity 0.15s;">🏮 磁控摺紙燈</a><a href="./bell-motor.html" style="display:inline-flex;align-items:center;gap:4px;padding:4px 11px;border-radius:999px;text-decoration:none;font-size:12.5px;font-weight:700;border:1px solid;background:rgba(255,255,255,0.08);color:#e2e8f0;border-color:rgba(148,163,184,0.3);transition:opacity 0.15s;">🔔 聖誕鈴鐺</a><a href="https://otterlin.github.io/bio7-srl-hub/" style="display:inline-flex;align-items:center;gap:4px;padding:4px 11px;border-radius:999px;text-decoration:none;font-size:12.5px;font-weight:700;border:1px solid;background:rgba(255,255,255,0.08);color:#86efac;border-color:rgba(255,255,255,0.22);transition:opacity 0.15s;">🧬 生物</a><a href="https://otterlin.github.io/phychem-srl-hub/" style="display:inline-flex;align-items:center;gap:4px;padding:4px 11px;border-radius:999px;text-decoration:none;font-size:12.5px;font-weight:700;border:1px solid;background:rgba(255,255,255,0.08);color:#bae6fd;border-color:rgba(255,255,255,0.22);transition:opacity 0.15s;">⚛️ 理化</a><a href="https://otterlin.github.io/earth-srl-hub/" style="display:inline-flex;align-items:center;gap:4px;padding:4px 11px;border-radius:999px;text-decoration:none;font-size:12.5px;font-weight:700;border:1px solid;background:rgba(255,255,255,0.08);color:#c4b5fd;border-color:rgba(255,255,255,0.22);transition:opacity 0.15s;">🌍 地科</a></nav>
+
+
+    <!-- 頂部導覽列 -->
+    <header class="bg-slate-900/90 backdrop-blur border-b border-slate-800 sticky top-0 z-30 px-4 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-orange-600 flex items-center justify-center shadow-lg shadow-amber-500/20">
+                <svg class="w-6 h-6 text-slate-950" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path>
+                </svg>
+            </div>
+            <div>
+                <h1 class="text-lg font-bold tracking-tight text-white flex items-center gap-2">
+                    磁控摺紙手風琴燈設計器
+                    <span class="text-xs font-medium px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">STEAM 創客教具</span>
+                </h1>
+                <p class="text-xs text-slate-400">參數化雷切木座 × Kresling 摺紙紙膜 × 磁簧開關電路整合</p>
+            </div>
+        </div>
+
+        <!-- 導覽分頁按鈕 -->
+        <nav class="flex bg-slate-800/80 p-1 rounded-xl border border-slate-700/60 overflow-x-auto max-w-full">
+            <button onclick="switchTab('3d')" id="tab-btn-3d" class="tab-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all flex items-center gap-1.5 bg-amber-500 text-slate-950 shadow">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 10l-2 1m0 0l-2-1m2 1v2.5M20 7l-2 1m2-1l-2-1m2 1v2.5M14 4l-2-1-2 1M4 7l2-1M4 7l2 1M4 7v2.5M12 21l-2-1m2 1l2-1m-2 1v-2.5M6 18l-2-1v-2.5M18 18l2-1v-2.5"></path></svg>
+                3D 磁控互動模擬
+            </button>
+            <button onclick="switchTab('laser')" id="tab-btn-laser" class="tab-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all flex items-center gap-1.5 text-slate-300 hover:text-white">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
+                雷切板材展開圖
+            </button>
+            <button onclick="switchTab('origami')" id="tab-btn-origami" class="tab-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all flex items-center gap-1.5 text-slate-300 hover:text-white">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                摺紙燈罩紙膜
+            </button>
+            <button onclick="switchTab('guide')" id="tab-btn-guide" class="tab-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all flex items-center gap-1.5 text-slate-300 hover:text-white">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                電路與組裝指南
+            </button>
+        </nav>
+
+        <!-- 快速匯出區 -->
+        <div class="flex flex-wrap items-center gap-2">
+            <button onclick="downloadLaserSVG()" class="px-3 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/40 text-xs font-medium flex items-center gap-1.5 transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                雷切 SVG
+            </button>
+            <button onclick="downloadLaserDXF()" class="px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-xs font-semibold flex items-center gap-1.5 transition shadow-sm">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                雷切 DXF
+            </button>
+            <button onclick="downloadOrigamiSVG()" class="px-3 py-1.5 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40 text-xs font-medium flex items-center gap-1.5 transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                紙膜 SVG
+            </button>
+            <button onclick="downloadOrigamiDXF()" class="px-3 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 text-xs font-semibold flex items-center gap-1.5 transition shadow-sm">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                紙膜 DXF
+            </button>
+        </div>
+    </header>
+
+    <!-- 主內容區 -->
+    <main class="flex-1 flex flex-col lg:flex-row overflow-hidden">
+        
+        <!-- 左側：參數控制面板 -->
+        <aside class="w-full lg:w-96 bg-slate-900 border-b lg:border-b-0 lg:border-r border-slate-800 p-5 overflow-y-auto space-y-6 shrink-0">
+            
+            <!-- 1. 板材厚度與雷切設定 (核心需求) -->
+            <div class="bg-slate-800/60 rounded-2xl p-4 border border-amber-500/30 shadow-inner space-y-4">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-sm font-bold text-amber-400 flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                        1. 板材厚度與雷切設定
+                    </h2>
+                    <span id="thickness-badge" class="text-xs font-mono bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded border border-amber-500/30">3.0 mm</span>
+                </div>
+
+                <!-- 單層板材厚度 -->
+                <div>
+                    <div class="flex justify-between text-xs text-slate-300 mb-1.5">
+                        <label for="param-thickness">單層木板/壓克力厚度 (T)</label>
+                        <span class="font-mono text-amber-300"><span id="val-thickness">3.0</span> mm</span>
+                    </div>
+                    <input type="range" id="param-thickness" min="1.5" max="8.0" step="0.1" value="3.0" class="w-full" oninput="updateParameters()">
+                    <!-- 常用板材快速選擇 -->
+                    <div class="flex gap-1.5 mt-2">
+                        <button onclick="setThickness(2.0)" class="flex-1 py-1 text-[11px] bg-slate-700 hover:bg-slate-600 rounded text-slate-200 transition">2.0mm</button>
+                        <button onclick="setThickness(2.7)" class="flex-1 py-1 text-[11px] bg-slate-700 hover:bg-slate-600 rounded text-slate-200 transition">2.7mm 合板</button>
+                        <button onclick="setThickness(3.0)" class="flex-1 py-1 text-[11px] bg-amber-500/30 border border-amber-500/50 rounded text-amber-200 font-medium transition">3.0mm 標準</button>
+                        <button onclick="setThickness(5.0)" class="flex-1 py-1 text-[11px] bg-slate-700 hover:bg-slate-600 rounded text-slate-200 transition">5.0mm</button>
+                    </div>
+                </div>
+
+                <!-- 底座電池艙需求高度 -->
+                <div>
+                    <div class="flex justify-between text-xs text-slate-300 mb-1">
+                        <label for="param-cavity-depth">底座內部容納高度 (電池+充電板)</label>
+                        <span class="font-mono text-slate-200"><span id="val-cavity-depth">6.0</span> mm</span>
+                    </div>
+                    <input type="range" id="param-cavity-depth" min="3.0" max="15.0" step="0.5" value="6.0" class="w-full" oninput="updateParameters()">
+                </div>
+
+                <!-- 雷切補償 Kerf -->
+                <div>
+                    <div class="flex justify-between text-xs text-slate-300 mb-1">
+                        <label for="param-kerf">雷切光斑緊配補償 (Kerf)</label>
+                        <span class="font-mono text-slate-200"><span id="val-kerf">0.10</span> mm</span>
+                    </div>
+                    <input type="range" id="param-kerf" min="0.0" max="0.35" step="0.05" value="0.10" class="w-full" oninput="updateParameters()">
+                    <p class="text-[11px] text-slate-400 mt-1">自動微調磁鐵槽與充電孔尺寸，確保免膠水緊配卡入。</p>
+                </div>
+
+                <!-- 動態板材堆疊計算結果 -->
+                <div class="bg-slate-900/90 rounded-xl p-3 border border-slate-700/80 text-xs space-y-1.5">
+                    <div class="flex justify-between items-center text-slate-300">
+                        <span>底座堆疊層數 (實心底+中空框)：</span>
+                        <span id="calc-base-layers" class="font-mono font-semibold text-emerald-400">1 底 + 2 框 (共 9.0mm)</span>
+                    </div>
+                    <div class="flex justify-between items-center text-slate-300">
+                        <span>上蓋堆疊層數 (實心蓋+磁鐵框)：</span>
+                        <span id="calc-lid-layers" class="font-mono font-semibold text-sky-400">1 蓋 + 1 框 (共 6.0mm)</span>
+                    </div>
+                    <div class="flex justify-between items-center text-slate-400 pt-1 border-t border-slate-800">
+                        <span>閉合時木盒總厚度：</span>
+                        <span id="calc-total-wood" class="font-mono text-amber-300">15.0 mm</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. 多邊形與幾何尺寸設定 -->
+            <div class="bg-slate-800/40 rounded-2xl p-4 border border-slate-700/60 space-y-4">
+                <h2 class="text-sm font-bold text-slate-200 flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+                    2. 多邊形木座與摺紙幾何
+                </h2>
+
+                <!-- 邊數 N -->
+                <div>
+                    <div class="flex justify-between text-xs text-slate-300 mb-1">
+                        <label for="param-sides">多邊形邊數 (N)</label>
+                        <span class="font-mono text-sky-300"><span id="val-sides">8</span> 邊形 (照片同款)</span>
+                    </div>
+                    <input type="range" id="param-sides" min="6" max="10" step="1" value="8" class="w-full" oninput="updateParameters()">
+                </div>
+
+                <!-- 外徑與壁厚 -->
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <div class="flex justify-between text-xs text-slate-300 mb-1">
+                            <label for="param-outer-r">木座外接半徑</label>
+                            <span class="font-mono text-slate-200"><span id="val-outer-r">52</span>mm</span>
+                        </div>
+                        <input type="range" id="param-outer-r" min="40" max="75" step="1" value="52" class="w-full" oninput="updateParameters()">
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-xs text-slate-300 mb-1">
+                            <label for="param-rim-w">木框邊緣寬度</label>
+                            <span class="font-mono text-slate-200"><span id="val-rim-w">11</span>mm</span>
+                        </div>
+                        <input type="range" id="param-rim-w" min="8" max="16" step="0.5" value="11" class="w-full" oninput="updateParameters()">
+                    </div>
+                </div>
+
+                <!-- 摺紙層數與高度 -->
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <div class="flex justify-between text-xs text-slate-300 mb-1">
+                            <label for="param-origami-layers">摺紙手風琴層數</label>
+                            <span class="font-mono text-sky-300"><span id="val-origami-layers">4</span> 層</span>
+                        </div>
+                        <input type="range" id="param-origami-layers" min="3" max="7" step="1" value="4" class="w-full" oninput="updateParameters()">
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-xs text-slate-300 mb-1">
+                            <label for="param-layer-h">單層紙膜斜高</label>
+                            <span class="font-mono text-sky-300"><span id="val-layer-h">24</span>mm</span>
+                        </div>
+                        <input type="range" id="param-layer-h" min="16" max="35" step="1" value="24" class="w-full" oninput="updateParameters()">
+                    </div>
+                </div>
+
+                <!-- 扭轉角度與黏貼邊 -->
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <div class="flex justify-between text-xs text-slate-300 mb-1">
+                            <label for="param-twist">Kresling 扭轉比</label>
+                            <span class="font-mono text-slate-200"><span id="val-twist">0.55</span></span>
+                        </div>
+                        <input type="range" id="param-twist" min="0.3" max="0.85" step="0.05" value="0.55" class="w-full" oninput="updateParameters()">
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-xs text-slate-300 mb-1">
+                            <label for="param-tab-w">上下黏貼邊寬</label>
+                            <span class="font-mono text-slate-200"><span id="val-tab-w">8</span>mm</span>
+                        </div>
+                        <input type="range" id="param-tab-w" min="5" max="14" step="1" value="8" class="w-full" oninput="updateParameters()">
+                    </div>
+                </div>
+
+                <!-- 紙膜尺寸提示 -->
+                <div class="bg-slate-900/90 rounded-xl p-3 border border-slate-700/80 text-xs space-y-1">
+                    <div class="flex justify-between">
+                        <span class="text-slate-400">摺紙外接圓半徑 (對齊內框)：</span>
+                        <span id="calc-origami-r" class="font-mono text-sky-300">41.0 mm</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-400">多邊形單邊長 (a)：</span>
+                        <span id="calc-side-len" class="font-mono text-sky-300">31.4 mm</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-400">展開圖總寬 × 總高：</span>
+                        <span id="calc-pattern-size" class="font-mono text-amber-300">272 × 112 mm</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. 磁鐵、磁簧開關與充電孔設定 -->
+            <div class="bg-slate-800/40 rounded-2xl p-4 border border-slate-700/60 space-y-3">
+                <h2 class="text-sm font-bold text-slate-200 flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-rose-400"></span>
+                    3. 磁控五金與電子開孔設定
+                </h2>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">長方釹鐵硼磁鐵 長(L)</label>
+                        <div class="flex items-center bg-slate-900 rounded-lg px-2.5 py-1.5 border border-slate-700">
+                            <input type="number" id="param-mag-l" value="10.0" min="4" max="20" step="0.5" class="bg-transparent w-full text-xs font-mono text-white focus:outline-none" onchange="updateParameters()">
+                            <span class="text-[11px] text-slate-500">mm</span>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">長方釹鐵硼磁鐵 寬(W)</label>
+                        <div class="flex items-center bg-slate-900 rounded-lg px-2.5 py-1.5 border border-slate-700">
+                            <input type="number" id="param-mag-w" value="4.0" min="2" max="10" step="0.5" class="bg-transparent w-full text-xs font-mono text-white focus:outline-none" onchange="updateParameters()">
+                            <span class="text-[11px] text-slate-500">mm</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">磁鐵槽配置數量</label>
+                        <select id="param-mag-count" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none" onchange="updateParameters()">
+                            <option value="2">2 顆對稱</option>
+                            <option value="3" selected>3 顆 (含磁簧開關對位)</option>
+                            <option value="4">4 顆對稱</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">Type-C 充電孔寬度</label>
+                        <div class="flex items-center bg-slate-900 rounded-lg px-2.5 py-1.5 border border-slate-700">
+                            <input type="number" id="param-usb-w" value="9.5" min="7" max="16" step="0.5" class="bg-transparent w-full text-xs font-mono text-white focus:outline-none" onchange="updateParameters()">
+                            <span class="text-[11px] text-slate-500">mm</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </aside>
+
+        <!-- 右側：多重視圖工作區 -->
+        <section class="flex-1 flex flex-col bg-slate-950 relative overflow-hidden">
+
+            <!-- 視圖 1：3D 磁控互動模擬 -->
+            <div id="view-3d" class="view-panel flex-1 flex flex-col relative h-full">
+                <!-- 頂部浮動磁控開關控制列 -->
+                <div class="absolute top-4 left-4 right-4 z-10 flex flex-wrap items-center justify-between gap-4 pointer-events-none">
+                    <div class="bg-slate-900/90 backdrop-blur-md border border-slate-700/80 rounded-2xl p-3.5 shadow-xl pointer-events-auto flex items-center gap-4">
+                        <div id="lamp-status-indicator" class="w-11 h-11 rounded-xl bg-amber-500/20 border border-amber-400 flex items-center justify-center transition-all duration-300 shadow-lg shadow-amber-500/30">
+                            <svg class="w-6 h-6 text-amber-400" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M11 3a1 1 0 10-2 0v1a1 1 0 102 0V3zM15.657 5.757a1 1 0 00-1.414-1.414l-.707.707a1 1 0 001.414 1.414l.707-.707zM18 10a1 1 0 01-1 1h-1a1 1 0 110-2h1a1 1 0 011 1zM5.05 6.464A1 1 0 106.464 5.05l-.707-.707a1 1 0 00-1.414 1.414l.707.707zM5 10a1 1 0 01-1 1H3a1 1 0 110-2h1a1 1 0 011 1zM8 16v-1h4v1a2 2 0 11-4 0zM12 14c.015-.34.208-.646.477-.859a4 4 0 10-4.954 0c.27.213.462.519.476.859h4.002z"></path>
+                            </svg>
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs font-bold uppercase tracking-wider text-slate-400">常閉型磁簧開關 (NC Reed Switch)</span>
+                                <span id="reed-state-badge" class="px-2 py-0.5 text-[11px] font-bold rounded-full bg-amber-500 text-slate-950">拉開導通・點亮中</span>
+                            </div>
+                            <div class="flex items-center gap-3 mt-2">
+                                <span class="text-xs text-slate-300">閉合吸住 (熄滅)</span>
+                                <input type="range" id="sim-open-ratio" min="0" max="100" value="78" class="w-36 sm:w-48" oninput="updateOpenRatio(this.value)">
+                                <span class="text-xs text-amber-300 font-medium">拉開展開 (發光)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-900/85 backdrop-blur-md border border-slate-800 rounded-xl p-2.5 pointer-events-auto flex items-center gap-2">
+                        <button onclick="animateLampToggle()" class="px-3 py-1.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-xs rounded-lg transition shadow">
+                            自動開合展示
+                        </button>
+                        <button onclick="toggleExplodedView()" id="btn-explode" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs rounded-lg transition">
+                            爆炸分解視圖：關
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Three.js 3D 畫布容器 -->
+                <div id="three-container" class="flex-1 w-full h-full cursor-grab active:cursor-grabbing"></div>
+
+                <!-- 底部操作說明 -->
+                <div class="absolute bottom-4 left-4 right-4 flex justify-between items-center pointer-events-none text-xs text-slate-400">
+                    <div class="bg-slate-900/80 backdrop-blur px-3 py-1.5 rounded-lg border border-slate-800">
+                        💡 滑鼠左鍵拖曳旋轉視角 ｜ 滾輪縮放 ｜ 調整左側「板材厚度」可即時觀察木座層板變化
+                    </div>
+                </div>
+            </div>
+
+            <!-- 視圖 2：雷切板材展開圖 -->
+            <div id="view-laser" class="view-panel hidden flex-1 flex flex-col h-full overflow-hidden">
+                <!-- 工具列 -->
+                <div class="bg-slate-900 border-b border-slate-800 px-6 py-3 flex flex-wrap items-center justify-between gap-4">
+                    <div class="flex items-center gap-4 text-xs">
+                        <span class="flex items-center gap-1.5 text-rose-400 font-medium">
+                            <span class="w-3 h-0.5 bg-rose-500 inline-block"></span> 紅線 (#FF0000)：雷射切割穿透 (Cut)
+                        </span>
+                        <span class="flex items-center gap-1.5 text-blue-400 font-medium">
+                            <span class="w-3 h-0.5 bg-blue-500 inline-block"></span> 藍線 (#0000FF)：雷射雕刻定位標記 (Engrave)
+                        </span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span id="laser-sheet-dims" class="text-xs font-mono text-slate-400 mr-2">板材排版尺寸: -- × -- mm</span>
+                        <button onclick="downloadLaserSVG()" class="px-3.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-rose-300 border border-rose-500/40 rounded-lg text-xs font-semibold transition flex items-center gap-1.5">
+                            下載 1:1 雷切 SVG
+                        </button>
+                        <button onclick="downloadLaserDXF()" class="px-3.5 py-1.5 bg-rose-600 hover:bg-rose-500 text-white rounded-lg text-xs font-semibold transition shadow flex items-center gap-1.5">
+                            下載 1:1 雷切 DXF 檔 (CAD/RDWorks)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- SVG 預覽畫布 -->
+                <div class="flex-1 overflow-auto p-6 blueprint-grid flex flex-col items-center justify-center relative">
+                    <div id="laser-svg-Wrapper" class="bg-slate-900/95 border border-slate-700 rounded-2xl p-6 shadow-2xl max-w-full overflow-auto">
+                        <!-- 動態注入雷切 SVG -->
+                    </div>
+                </div>
+
+                <!-- 底部板材說明 -->
+                <div class="bg-slate-900 border-t border-slate-800 px-6 py-3 text-xs text-slate-300 flex flex-wrap justify-between gap-2">
+                    <div>
+                        <strong class="text-amber-400">板材厚度自適應說明：</strong>
+                        系統已根據您設定的單層厚度 <span id="footer-thickness" class="font-mono text-white">3.0mm</span>，自動產生所有需要的堆疊層板（包含實心底蓋、電池中空層、Type-C 開槽層與磁鐵嵌入層）。
+                    </div>
+                    <div class="text-slate-400">匯出之 SVG 具備精準 `mm` 物理單位，可直接匯入 LightBurn、RDWorks 或 Illustrator 切割。</div>
+                </div>
+            </div>
+
+            <!-- 視圖 3：摺紙燈罩紙膜 (Kresling Pattern) -->
+            <div id="view-origami" class="view-panel hidden flex-1 flex flex-col h-full overflow-hidden">
+                <!-- 工具列 -->
+                <div class="bg-slate-900 border-b border-slate-800 px-6 py-3 flex flex-wrap items-center justify-between gap-4">
+                    <div class="flex flex-wrap items-center gap-4 text-xs">
+                        <span class="flex items-center gap-1.5 text-slate-200 font-medium">
+                            <span class="w-3 h-0.5 bg-slate-900 border border-slate-400 inline-block"></span> 黑實線：外框裁切線 (剪刀或雷切)
+                        </span>
+                        <span class="flex items-center gap-1.5 text-rose-400 font-medium">
+                            <span class="w-3 h-0.5 bg-rose-500 inline-block"></span> 紅實線：山摺線 (Mountain Fold)
+                        </span>
+                        <span class="flex items-center gap-1.5 text-blue-400 font-medium">
+                            <span class="w-3 h-0.5 border-b border-dashed border-blue-400 inline-block"></span> 藍虛線：谷摺線 (Valley Fold)
+                        </span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="printOrigamiPattern()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-lg text-xs font-medium transition">
+                            🖨️ A4 直接列印紙膜
+                        </button>
+                        <button onclick="downloadOrigamiSVG()" class="px-3.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-sky-300 border border-sky-500/40 rounded-lg text-xs font-semibold transition">
+                            下載 1:1 紙膜 SVG
+                        </button>
+                        <button onclick="downloadOrigamiDXF()" class="px-3.5 py-1.5 bg-sky-500 hover:bg-sky-400 text-slate-950 rounded-lg text-xs font-semibold transition shadow">
+                            下載 1:1 紙膜 DXF 檔 (雷切壓線/割字機)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- SVG 預覽畫布 -->
+                <div id="print-area" class="flex-1 overflow-auto p-6 paper-grid bg-slate-100 text-slate-900 flex flex-col items-center justify-center">
+                    <div id="origami-svg-wrapper" class="bg-white border border-slate-300 rounded-xl p-6 shadow-xl max-w-full overflow-auto">
+                        <!-- 動態注入摺紙 SVG -->
+                    </div>
+                </div>
+
+                <!-- 底部摺紙教學提示 -->
+                <div class="bg-slate-900 border-t border-slate-800 px-6 py-3 text-xs text-slate-300 flex flex-wrap justify-between gap-2">
+                    <div>
+                        <strong class="text-sky-400">紙張建議：</strong>
+                        建議使用 120g~160g 道林紙、描圖紙或杜邦紙 (Tyvek)。先沿紅線（山線）與藍線（谷線）壓出摺痕，再將右側黏貼邊與左側黏合成圓筒，順著螺旋紋路即可壓平收合為多邊形環！
+                    </div>
+                </div>
+            </div>
+
+            <!-- 視圖 4：電路接線與組裝指南 -->
+            <div id="view-guide" class="view-panel hidden flex-1 overflow-y-auto p-6 lg:p-10 space-y-8 bg-slate-950">
+                <div class="max-w-5xl mx-auto space-y-8">
+                    
+                    <!-- 標題與簡介 -->
+                    <div class="bg-gradient-to-r from-amber-500/10 via-slate-900 to-slate-900 border border-amber-500/30 rounded-2xl p-6">
+                        <h2 class="text-xl font-bold text-white mb-2">磁控摺紙手風琴燈 — 硬體電路與組裝完整教學</h2>
+                        <p class="text-sm text-slate-300 leading-relaxed">
+                            本作品重現照片中的創客工坊實作：利用<strong>上下木蓋的強力磁鐵</strong>與底座內的<strong>常閉型磁簧開關 (NC Reed Switch)</strong>，當燈具壓平閉合時，上蓋磁鐵靠近磁簧開關使其斷路（燈滅）；當拉開手風琴紙罩時，磁鐵遠離，磁簧開關恢復導通（燈亮）！
+                        </p>
+                    </div>
+
+                    <!-- 互動式電路接線圖 (SVG) -->
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h3 class="text-base font-bold text-amber-400 flex items-center gap-2">
+                                ⚡ 底座內部電路接線圖 (TP4056 充電模組 + 鋰電池 + 常閉磁簧開關 + LED 燈帶)
+                            </h3>
+                            <span class="text-xs text-slate-400">照片實物對照配置</span>
+                        </div>
+
+                        <div class="bg-slate-950 rounded-xl p-4 border border-slate-800 overflow-x-auto flex justify-center">
+                            <svg viewBox="0 0 800 320" class="w-full max-w-3xl h-auto">
+                                <!-- 八邊形木座背景輪廓 -->
+                                <polygon points="240,20 560,20 740,100 740,220 560,300 240,300 60,220 60,100" fill="#1e293b" stroke="#b45309" stroke-width="4" stroke-dasharray="6,4"/>
+                                <text x="85" y="125" fill="#94a3b8" font-size="12" font-weight="bold">下底座內部腔體 (上視圖)</text>
+
+                                <!-- 1. 鋰電池 LiPo Battery -->
+                                <rect x="130" y="135" width="140" height="90" rx="6" fill="#cbd5e1" stroke="#64748b" stroke-width="2"/>
+                                <rect x="130" y="135" width="28" height="90" rx="4" fill="#d97706"/>
+                                <text x="210" y="175" fill="#0f172a" font-size="13" font-weight="bold" text-anchor="middle">3.7V 鋰聚合物電池</text>
+                                <text x="210" y="195" fill="#334155" font-size="11" text-anchor="middle">(如 602030 / 400mAh)</text>
+
+                                <!-- 2. TP4056 充電模組 -->
+                                <rect x="480" y="120" width="130" height="75" rx="4" fill="#1d4ed8" stroke="#60a5fa" stroke-width="2"/>
+                                <!-- Type-C 接口 -->
+                                <rect x="595" y="142" width="28" height="30" rx="4" fill="#94a3b8" stroke="#475569" stroke-width="2"/>
+                                <text x="655" y="162" fill="#f8fafc" font-size="11">Type-C 充電孔</text>
+                                <text x="535" y="145" fill="#ffffff" font-size="12" font-weight="bold" text-anchor="middle">TP4056 充放電板</text>
+                                <!-- 焊點 -->
+                                <circle cx="492" cy="132" r="5" fill="#fbbf24"/><text x="502" y="136" fill="#fef08a" font-size="10">OUT+</text>
+                                <circle cx="492" cy="150" r="5" fill="#fbbf24"/><text x="502" y="154" fill="#fef08a" font-size="10">B+</text>
+                                <circle cx="492" cy="168" r="5" fill="#fbbf24"/><text x="502" y="172" fill="#fef08a" font-size="10">B-</text>
+                                <circle cx="492" cy="184" r="5" fill="#fbbf24"/><text x="502" y="188" fill="#fef08a" font-size="10">OUT-</text>
+
+                                <!-- 3. 常閉磁簧開關 (NC Reed Switch) 嵌在木框邊緣 -->
+                                <rect x="440" y="255" width="90" height="22" rx="10" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+                                <rect x="462" y="261" width="46" height="10" rx="5" fill="#a7f3d0"/>
+                                <text x="485" y="247" fill="#38bdf8" font-size="12" font-weight="bold" text-anchor="middle">常閉磁簧開關 (NC 3腳剪為2腳)</text>
+                                <text x="485" y="292" fill="#94a3b8" font-size="11" text-anchor="middle">對應上蓋磁鐵位置（靠近斷電、離開通電）</text>
+
+                                <!-- 4. 5V / 3V 暖白光 COB/SMD LED 軟燈條 -->
+                                <path d="M 220,75 Q 360,30 430,90" fill="none" stroke="#fef08a" stroke-width="16" stroke-linecap="round"/>
+                                <path d="M 220,75 Q 360,30 430,90" fill="none" stroke="#f59e0b" stroke-width="12" stroke-linecap="round" stroke-dasharray="4,14"/>
+                                <text x="330" y="45" fill="#fde047" font-size="13" font-weight="bold" text-anchor="middle">暖白光 LED 軟燈條 (向上彎折照亮紙罩)</text>
+
+                                <!-- 導線連接 -->
+                                <!-- 電池正負極到 B+ / B- -->
+                                <path d="M 130,155 C 90,155 380,150 487,150" fill="none" stroke="#ef4444" stroke-width="3"/>
+                                <path d="M 130,195 C 100,195 390,168 487,168" fill="none" stroke="#0f172a" stroke-width="3"/>
+                                <!-- OUT- 到 LED 負極 -->
+                                <path d="M 487,184 C 410,184 445,115 430,95" fill="none" stroke="#0f172a" stroke-width="3"/>
+                                <!-- OUT+ 經過磁簧開關 到 LED 正極 -->
+                                <path d="M 487,132 C 440,132 415,266 440,266" fill="none" stroke="#ef4444" stroke-width="3"/>
+                                <path d="M 530,266 C 565,266 350,240 220,82" fill="none" stroke="#ef4444" stroke-width="3"/>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <!-- 四步驟實作流程 (對應使用者上傳照片) -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-2">
+                            <div class="text-xs font-bold text-amber-400 uppercase">STEP 1・摺紙燈罩製作</div>
+                            <h4 class="text-base font-bold text-white">列印紙膜、壓線與圓筒收合</h4>
+                            <p class="text-xs text-slate-300 leading-relaxed">
+                                切換至「摺紙燈罩紙膜」分頁，列印出展開圖。先使用美工刀背或壓線筆沿著<strong>紅線（山摺）</strong>與<strong>藍線（谷摺）</strong>壓出清晰折線，剪下外框後將側邊黏貼處黏合成圓筒狀，順著對角線即可旋轉壓平為多邊形手風琴結構。
+                            </p>
+                        </div>
+
+                        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-2">
+                            <div class="text-xs font-bold text-rose-400 uppercase">STEP 2・雷切木盒堆疊黏合</div>
+                            <h4 class="text-base font-bold text-white">依據板材厚度自動分層組裝</h4>
+                            <p class="text-xs text-slate-300 leading-relaxed">
+                                在左側設定您手邊木板的<strong>實際量測厚度</strong>（例如游標卡尺量得 2.8mm 或 3.0mm），下載 SVG 雷切出零件。用白膠或快乾膠將「實心底板」與「中空框層」黏合，並將強力磁鐵塞入預留槽位中（注意上下蓋磁極需互相吸引）。
+                            </p>
+                        </div>
+
+                        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-2">
+                            <div class="text-xs font-bold text-sky-400 uppercase">STEP 3・磁簧開關與焊接固定</div>
+                            <h4 class="text-base font-bold text-white">常閉磁簧管測試與熱熔膠固定</h4>
+                            <p class="text-xs text-slate-300 leading-relaxed">
+                                選用<strong>三腳常閉型 (NC) 磁簧開關</strong>（剪掉常開腳，保留 COM 與 NC 兩腳）串聯於正極迴路，並固定在底座邊緣凹槽內。先拿上蓋磁鐵靠近測試：磁鐵吸合時應熄滅、拿開時應亮起，確認無誤後以熱熔膠固定電池、充電板與向上拱起的 LED 燈帶。
+                            </p>
+                        </div>
+
+                        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-2">
+                            <div class="text-xs font-bold text-emerald-400 uppercase">STEP 4・上下木蓋與紙罩結合</div>
+                            <h4 class="text-base font-bold text-white">熱熔膠或雙面膠封裝完成</h4>
+                            <p class="text-xs text-slate-300 leading-relaxed">
+                                將摺好的 Kresling 紙膜上下兩端的黏貼折邊（Tabs）向內折，分別貼合固定於「底座內凹槽」與「上蓋內凹槽」。合上木蓋時磁鐵自動吸住並斷電熄燈；輕輕旋開拉起即刻溫暖發光！
+                            </p>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <!-- 隱藏下載連結容器 -->
+    <a id="download-anchor" class="hidden"></a>
+
+    <script>
+        /********************************************************************
+         * 全域狀態與參數管理 (State & Parametric Configuration)
+         ********************************************************************/
+        const state = {
+            // 1. 板材與雷切設定
+            thickness: 3.0,        // 單層板材厚度 (mm)
+            cavityDepth: 6.0,      // 底座內部需求深度 (mm)
+            kerf: 0.10,            // 雷切緊配補償 (mm)
+
+            // 2. 多邊形與摺紙設定
+            sides: 8,              // 多邊形邊數 N (照片中為 8 邊形)
+            outerRadius: 52,       // 木座外接圓半徑 (mm)
+            rimWidth: 11,          // 木框壁厚 (mm)
+            origamiLayers: 4,      // 手風琴摺紙層數
+            layerHeight: 24,       // 單層展開斜高 (mm)
+            twistFactor: 0.55,     // Kresling 扭轉偏移比 (0.3 ~ 0.85)
+            tabWidth: 8,           // 上下黏貼邊寬度 (mm)
+
+            // 3. 磁鐵與開孔設定
+            magLength: 10.0,       // 磁鐵長 (mm)
+            magWidth: 4.0,         // 磁鐵寬 (mm)
+            magCount: 3,           // 磁鐵數量
+            usbWidth: 9.5,         // Type-C 開孔寬度 (mm)
+
+            // 4. 3D 模擬狀態
+            openRatio: 0.78,       // 0 = 閉合熄滅, 1 = 完全展開發光
+            exploded: false,       // 爆炸分解視圖
+            autoAnimating: false,
+
+            // 動態計算衍生數值
+            derived: {}
+        };
+
+        // 切換上方的功能分頁
+        function switchTab(tabId) {
+            document.querySelectorAll('.view-panel').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`view-${tabId}`).classList.remove('hidden');
+
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.className = 'tab-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all flex items-center gap-1.5 text-slate-300 hover:text-white';
+            });
+            const activeBtn = document.getElementById(`tab-btn-${tabId}`);
+            activeBtn.className = 'tab-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all flex items-center gap-1.5 bg-amber-500 text-slate-950 shadow';
+
+            if (tabId === '3d') {
+                onWindowResize();
+            }
+        }
+
+        // 快速設定板材厚度按鈕
+        function setThickness(val) {
+            document.getElementById('param-thickness').value = val;
+            updateParameters();
+        }
+
+        // 讀取介面數值並重新計算幾何、更新 2D 與 3D
+        function updateParameters() {
+            state.thickness = parseFloat(document.getElementById('param-thickness').value);
+            state.cavityDepth = parseFloat(document.getElementById('param-cavity-depth').value);
+            state.kerf = parseFloat(document.getElementById('param-kerf').value);
+
+            state.sides = parseInt(document.getElementById('param-sides').value, 10);
+            state.outerRadius = parseFloat(document.getElementById('param-outer-r').value);
+            state.rimWidth = parseFloat(document.getElementById('param-rim-w').value);
+            state.origamiLayers = parseInt(document.getElementById('param-origami-layers').value, 10);
+            state.layerHeight = parseFloat(document.getElementById('param-layer-h').value);
+            state.twistFactor = parseFloat(document.getElementById('param-twist').value);
+            state.tabWidth = parseFloat(document.getElementById('param-tab-w').value);
+
+            state.magLength = parseFloat(document.getElementById('param-mag-l').value) || 10;
+            state.magWidth = parseFloat(document.getElementById('param-mag-w').value) || 4;
+            state.magCount = parseInt(document.getElementById('param-mag-count').value, 10);
+            state.usbWidth = parseFloat(document.getElementById('param-usb-w').value) || 9.5;
+
+            // 更新 UI 數值標籤
+            document.getElementById('val-thickness').textContent = state.thickness.toFixed(1);
+            document.getElementById('thickness-badge').textContent = `${state.thickness.toFixed(1)} mm`;
+            document.getElementById('footer-thickness').textContent = `${state.thickness.toFixed(1)} mm`;
+            document.getElementById('val-cavity-depth').textContent = state.cavityDepth.toFixed(1);
+            document.getElementById('val-kerf').textContent = state.kerf.toFixed(2);
+
+            document.getElementById('val-sides').textContent = state.sides;
+            document.getElementById('val-outer-r').textContent = state.outerRadius;
+            document.getElementById('val-rim-w').textContent = state.rimWidth;
+            document.getElementById('val-origami-layers').textContent = state.origamiLayers;
+            document.getElementById('val-layer-h').textContent = state.layerHeight;
+            document.getElementById('val-twist').textContent = state.twistFactor.toFixed(2);
+            document.getElementById('val-tab-w').textContent = state.tabWidth;
+
+            // 計算衍生幾何參數
+            calculateDerivedGeometry();
+
+            // 更新 2D 雷切 SVG 與 摺紙 SVG
+            renderLaserSVG();
+            renderOrigamiSVG();
+
+            // 更新 3D 模型
+            rebuild3DScene();
+        }
+
+        function calculateDerivedGeometry() {
+            const N = state.sides;
+            const R_out = state.outerRadius;
+            // 計算正多邊形內切圓半徑 (Apothem) 與內框半徑
+            const cosPiN = Math.cos(Math.PI / N);
+            const sinPiN = Math.sin(Math.PI / N);
+            const apothemOut = R_out * cosPiN;
+            const apothemIn = Math.max(15, apothemOut - state.rimWidth);
+            const R_in = apothemIn / cosPiN;
+
+            // 摺紙外接半徑比木座內框略小 0.8mm，讓紙膜能完美卡入木框內側
+            const R_origami = Math.max(12, R_in - 0.8);
+            const sideLen = 2 * R_origami * sinPiN;
+
+            // 根據單層板材厚度計算需要的堆疊層數
+            // 底座：1 層實心底板 + 至少能容納 cavityDepth 的中空框層數
+            const baseRingCount = Math.max(1, Math.ceil(state.cavityDepth / state.thickness));
+            const baseTotalHeight = (1 + baseRingCount) * state.thickness;
+
+            // 上蓋：1 層實心頂板 + 1 層磁鐵與紙膜固定框
+            const lidRingCount = 1;
+            const lidTotalHeight = (1 + lidRingCount) * state.thickness;
+
+            // 展開圖尺寸
+            const shiftPerLayer = sideLen * state.twistFactor;
+            const glueFlapWidth = 12;
+            const patternWidth = Math.round(N * sideLen + state.origamiLayers * shiftPerLayer + glueFlapWidth);
+            const patternHeight = Math.round(state.origamiLayers * state.layerHeight + 2 * state.tabWidth);
+
+            state.derived = {
+                R_in,
+                R_origami,
+                apothemOut,
+                apothemIn,
+                sideLen,
+                baseRingCount,
+                baseTotalHeight,
+                lidRingCount,
+                lidTotalHeight,
+                shiftPerLayer,
+                glueFlapWidth,
+                patternWidth,
+                patternHeight
+            };
+
+            // 更新左側計算結果摘要
+            document.getElementById('calc-base-layers').textContent = `1 底 + ${baseRingCount} 框 (共 ${baseTotalHeight.toFixed(1)}mm)`;
+            document.getElementById('calc-lid-layers').textContent = `1 蓋 + ${lidRingCount} 框 (共 ${lidTotalHeight.toFixed(1)}mm)`;
+            document.getElementById('calc-total-wood').textContent = `${(baseTotalHeight + lidTotalHeight).toFixed(1)} mm`;
+            document.getElementById('calc-origami-r').textContent = `${R_origami.toFixed(1)} mm`;
+            document.getElementById('calc-side-len').textContent = `${sideLen.toFixed(1)} mm`;
+            document.getElementById('calc-pattern-size').textContent = `${patternWidth} × ${patternHeight} mm`;
+        }
+
+        /********************************************************************
+         * 2D 雷切板材 SVG 產生器 (含板材厚度自適應分層、磁鐵緊配槽、Type-C 開槽)
+         ********************************************************************/
+        function getPolygonPoints(cx, cy, radius, sides, rotationOffset = 0) {
+            const pts = [];
+            for (let i = 0; i < sides; i++) {
+                // 讓底部與頂部邊緣水平，方便放磁鐵與充電孔
+                const angle = rotationOffset + (i + 0.5) * (2 * Math.PI / sides);
+                const x = cx + radius * Math.cos(angle);
+                const y = cy + radius * Math.sin(angle);
+                pts.push(`${x.toFixed(3)},${y.toFixed(3)}`);
+            }
+            return pts.join(' ');
+        }
+
+        // 建立帶有 Type-C 缺口的多邊形內外框路徑
+        function createSlottedRingPath(cx, cy, rOut, rIn, sides, slotWidth) {
+            const outPts = [];
+            const inPts = [];
+            for (let i = 0; i < sides; i++) {
+                const angle = (i + 0.5) * (2 * Math.PI / sides);
+                outPts.push({ x: cx + rOut * Math.cos(angle), y: cy + rOut * Math.sin(angle) });
+                inPts.push({ x: cx + rIn * Math.cos(angle), y: cy + rIn * Math.sin(angle) });
+            }
+            // 在正下方邊緣 (介於 index 1 與 2 或對齊 90度方向) 切出 Type-C 充電槽
+            // 為了支援任意 N 邊形，我們直接輸出一組外多邊形、一組內多邊形，並在第 0 邊中央加上貫穿槽標示
+            return { outPts, inPts };
+        }
+
+        function generateLaserSVGString(forDownload = false) {
+            const N = state.sides;
+            const R_out = state.outerRadius;
+            const { R_in, apothemOut, apothemIn, baseRingCount } = state.derived;
+
+            // 緊配補償後的磁鐵槽尺寸 (長度與寬度扣除 kerf)
+            const magL = Math.max(2, state.magLength - state.kerf);
+            const magW = Math.max(1.5, state.magWidth - state.kerf);
+            const usbW = Math.max(5, state.usbWidth - state.kerf);
+            const rimCenterR = (apothemOut + apothemIn) / 2;
+
+            // 總共需要切割的零件清單：
+            // 1. 下座實心底板 x1 (含內部充電板/磁簧開關雕刻定位線)
+            // 2. 下座中空框 (含 Type-C 充電開孔 + 磁簧開關槽) x (baseRingCount - 1 或至少 1 層)
+            // 3. 下座頂部磁鐵框 (含磁鐵槽) x 1
+            // 4. 上蓋實心頂板 x1
+            // 5. 上蓋內層磁鐵框 (含磁鐵槽) x1
+            const parts = [];
+            parts.push({ title: `底座 A1: 實心底板 (1層)`, type: 'base-solid' });
+            for (let i = 0; i < Math.max(1, baseRingCount - 1); i++) {
+                parts.push({ title: `底座 A${i + 2}: 電池艙與 Type-C 開槽層`, type: 'base-usb-ring' });
+            }
+            if (baseRingCount >= 2) {
+                parts.push({ title: `底座 A${baseRingCount + 1}: 頂部磁鐵與磁簧開關層`, type: 'base-mag-ring' });
+            } else {
+                // 若只切 1 層中空框，則同時包含磁鐵槽與充電孔
+                parts[1].title = `底座 A2: 磁鐵與 Type-C 整合框`;
+                parts[1].type = 'base-combined-ring';
+            }
+            parts.push({ title: `上蓋 B1: 實心頂蓋 (1層)`, type: 'lid-solid' });
+            parts.push({ title: `上蓋 B2: 磁鐵嵌入框 (1層)`, type: 'lid-mag-ring' });
+
+            // 排版計算 (每行最多 3 個多邊形零件)
+            const cols = Math.min(3, parts.length);
+            const rows = Math.ceil(parts.length / cols);
+            const cellSize = R_out * 2 + 18;
+            const margin = 15;
+            const totalW = Math.ceil(cols * cellSize + margin * 2);
+            const totalH = Math.ceil(rows * cellSize + margin * 2 + 12);
+
+            document.getElementById('laser-sheet-dims').textContent = `板材排版尺寸: ${totalW} × ${totalH} mm (板厚 ${state.thickness.toFixed(1)}mm)`;
+
+            const bgStyle = forDownload ? '' : 'background:#0f172a;';
+            const strokeScale = forDownload ? '0.2' : '0.6';
+
+            let svgElements = '';
+
+            parts.forEach((part, idx) => {
+                const col = idx % cols;
+                const row = Math.floor(idx / cols);
+                const cx = margin + col * cellSize + cellSize / 2;
+                const cy = margin + row * cellSize + cellSize / 2;
+
+                // 旋轉角度：讓其中一個平邊朝向正下方 (90度 = PI/2)
+                const rotOffset = Math.PI / 2 - Math.PI / N;
+
+                // 外多邊形 (紅色切割線)
+                const outerPoly = getPolygonPoints(cx, cy, R_out, N, rotOffset);
+                svgElements += `<polygon points="${outerPoly}" fill="none" stroke="#ff0000" stroke-width="${strokeScale}" />`;
+
+                // 內多邊形 (針對中空框)
+                if (part.type !== 'base-solid' && part.type !== 'lid-solid') {
+                    const innerPoly = getPolygonPoints(cx, cy, R_in, N, rotOffset);
+                    svgElements += `<polygon points="${innerPoly}" fill="none" stroke="#ff0000" stroke-width="${strokeScale}" />`;
+                }
+
+                // 針對實心底板加上藍色雕刻定位線 (內框對位線 + 電池與磁簧開關預留區)
+                if (part.type === 'base-solid') {
+                    const guidePoly = getPolygonPoints(cx, cy, R_in, N, rotOffset);
+                    svgElements += `<polygon points="${guidePoly}" fill="none" stroke="#0066ff" stroke-width="${strokeScale}" stroke-dasharray="2,2" />`;
+                    // 電池定位框與充電模組定位框 (藍線雕刻)
+                    svgElements += `<rect x="${(cx - 22).toFixed(2)}" y="${(cy - 12).toFixed(2)}" width="32" height="24" fill="none" stroke="#0066ff" stroke-width="${strokeScale}" />`;
+                    svgElements += `<text x="${cx - 6}" y="${cy + 2}" fill="#0066ff" font-size="3.8" text-anchor="middle" font-family="sans-serif">LiPo 電池區</text>`;
+                }
+
+                if (part.type === 'lid-solid') {
+                    const guidePoly = getPolygonPoints(cx, cy, R_in, N, rotOffset);
+                    svgElements += `<polygon points="${guidePoly}" fill="none" stroke="#0066ff" stroke-width="${strokeScale}" stroke-dasharray="2,2" />`;
+                }
+
+                // 磁鐵孔位計算 (分布於多邊形的邊緣中心)
+                if (part.type === 'base-mag-ring' || part.type === 'lid-mag-ring' || part.type === 'base-combined-ring') {
+                    const magEdgeIndices = [];
+                    if (state.magCount === 2) {
+                        magEdgeIndices.push(1, Math.floor(N / 2) + 1);
+                    } else if (state.magCount === 3) {
+                        // 照片中經典配置：3 顆磁鐵分布於邊框上
+                        magEdgeIndices.push(1, Math.floor(N / 3) + 1, Math.floor(2 * N / 3) + 1);
+                    } else {
+                        magEdgeIndices.push(1, Math.floor(N / 4) + 1, Math.floor(N / 2) + 1, Math.floor(3 * N / 4) + 1);
+                    }
+
+                    magEdgeIndices.forEach(edgeIdx => {
+                        const edgeAngle = rotOffset + (edgeIdx + 1) * (2 * Math.PI / N);
+                        const mx = cx + rimCenterR * Math.cos(edgeAngle);
+                        const my = cy + rimCenterR * Math.sin(edgeAngle);
+                        const deg = (edgeAngle * 180 / Math.PI) + 90;
+                        svgElements += `<rect x="${(mx - magL / 2).toFixed(3)}" y="${(my - magW / 2).toFixed(3)}" width="${magL.toFixed(3)}" height="${magW.toFixed(3)}" transform="rotate(${deg.toFixed(2)} ${mx.toFixed(3)} ${my.toFixed(3)})" fill="none" stroke="#ff0000" stroke-width="${strokeScale}" />`;
+                    });
+                }
+
+                // Type-C 充電孔槽 (位於正下方邊緣 edgeIndex = 0，角度 = 90度)
+                if (part.type === 'base-usb-ring' || part.type === 'base-combined-ring') {
+                    const slotDepth = (apothemOut - apothemIn) + 2;
+                    const sx = cx - usbW / 2;
+                    const sy = cy + apothemIn - 1;
+                    svgElements += `<rect x="${sx.toFixed(3)}" y="${sy.toFixed(3)}" width="${usbW.toFixed(3)}" height="${slotDepth.toFixed(3)}" fill="none" stroke="#ff0000" stroke-width="${strokeScale}" />`;
+                }
+
+                // 零件名稱標記 (藍線)
+                svgElements += `<text x="${cx}" y="${(cy + R_out + 6).toFixed(2)}" fill="#38bdf8" font-size="3.8" text-anchor="middle" font-family="sans-serif">${part.title}</text>`;
+            });
+
+            // 底部比例尺與參數標記
+            svgElements += `<text x="${margin}" y="${totalH - 4}" fill="#94a3b8" font-size="3.8" font-family="monospace">1:1 雷切圖檔 | 板材厚度 T=${state.thickness.toFixed(1)}mm | Kerf=${state.kerf.toFixed(2)}mm | ${state.sides}邊形 R=${R_out}mm</text>`;
+
+            return `<svg xmlns="http://www.w3.org/2000/svg" width="${totalW}mm" height="${totalH}mm" viewBox="0 0 ${totalW} ${totalH}" style="${bgStyle}">
+                ${svgElements}
+            </svg>`;
+        }
+
+        function renderLaserSVG() {
+            const container = document.getElementById('laser-svg-Wrapper');
+            container.innerHTML = generateLaserSVGString(false);
+            const svgEl = container.querySelector('svg');
+            if (svgEl) {
+                svgEl.style.width = '100%';
+                svgEl.style.maxWidth = '860px';
+                svgEl.style.height = 'auto';
+            }
+        }
+
+        /********************************************************************
+         * 2D 摺紙燈罩展開圖 SVG 產生器 (Kresling 螺旋三角網格 + 上下梯形黏貼邊)
+         ********************************************************************/
+        function generateOrigamiSVGString(forDownload = false) {
+            const N = state.sides;
+            const layers = state.origamiLayers;
+            const h = state.layerHeight;
+            const tabH = state.tabWidth;
+            const { sideLen, shiftPerLayer, glueFlapWidth, patternWidth, patternHeight } = state.derived;
+
+            const margin = 12;
+            const totalW = patternWidth + margin * 2;
+            const totalH = patternHeight + margin * 2 + 10;
+
+            const startX = margin;
+            const startY = margin + tabH;
+            const strokeW = forDownload ? '0.25' : '0.45';
+
+            let cutPaths = '';      // 黑線：外圍裁切線
+            let mountainPaths = ''; // 紅實線：山摺線
+            let valleyPaths = '';   // 藍虛線：谷摺線
+            let labels = '';
+
+            // 1. 繪製每一層 Kresling 平行四邊形與對角線
+            for (let r = 0; r < layers; r++) {
+                const y0 = startY + r * h;
+                const y1 = startY + (r + 1) * h;
+                const xShift0 = r * shiftPerLayer;
+                const xShift1 = (r + 1) * shiftPerLayer;
+
+                // 水平層間摺線 (谷摺線：藍虛線)
+                if (r > 0) {
+                    const lxStart = startX + xShift0;
+                    const lxEnd = lxStart + N * sideLen;
+                    valleyPaths += `<line x1="${lxStart.toFixed(2)}" y1="${y0.toFixed(2)}" x2="${lxEnd.toFixed(2)}" y2="${y0.toFixed(2)}" />`;
+                }
+
+                for (let i = 0; i < N; i++) {
+                    const xTL = startX + xShift0 + i * sideLen;
+                    const xTR = startX + xShift0 + (i + 1) * sideLen;
+                    const xBL = startX + xShift1 + i * sideLen;
+                    const xBR = startX + xShift1 + (i + 1) * sideLen;
+
+                    // 主肋線 (山摺線：紅實線) - 連接 (xTL, y0) 到 (xBL, y1)
+                    if (i > 0) {
+                        mountainPaths += `<line x1="${xTL.toFixed(2)}" y1="${y0.toFixed(2)}" x2="${xBL.toFixed(2)}" y2="${y1.toFixed(2)}" />`;
+                    } else {
+                        // 最左緣為裁切黑線
+                        cutPaths += `<line x1="${xTL.toFixed(2)}" y1="${y0.toFixed(2)}" x2="${xBL.toFixed(2)}" y2="${y1.toFixed(2)}" />`;
+                    }
+
+                    // 對角摺線 (谷摺線：藍虛線) - 連接 (xTL, y0) 到 (xBR, y1)
+                    valleyPaths += `<line x1="${xTL.toFixed(2)}" y1="${y0.toFixed(2)}" x2="${xBR.toFixed(2)}" y2="${y1.toFixed(2)}" />`;
+                }
+
+                // 最右側邊界：山摺線 + 梯形側邊黏貼處 (Glue Flap)
+                const xRightTop = startX + xShift0 + N * sideLen;
+                const xRightBot = startX + xShift1 + N * sideLen;
+                mountainPaths += `<line x1="${xRightTop.toFixed(2)}" y1="${y0.toFixed(2)}" x2="${xRightBot.toFixed(2)}" y2="${y1.toFixed(2)}" />`;
+
+                const flapXTop = xRightTop + glueFlapWidth;
+                const flapXBot = xRightBot + glueFlapWidth;
+                const taper = Math.min(4, h * 0.2);
+                cutPaths += `<polyline points="${xRightTop.toFixed(2)},${y0.toFixed(2)} ${flapXTop.toFixed(2)},${(y0 + taper).toFixed(2)} ${flapXBot.toFixed(2)},${(y1 - taper).toFixed(2)} ${xRightBot.toFixed(2)},${y1.toFixed(2)}" fill="none" />`;
+            }
+
+            // 2. 頂部與底部木座黏貼邊 (照片中的獨立梯形折片 Tabs)
+            const topY = startY;
+            const botY = startY + layers * h;
+            const botShift = layers * shiftPerLayer;
+
+            // 頂部與底部水平折線 (山摺線)
+            mountainPaths += `<line x1="${startX.toFixed(2)}" y1="${topY.toFixed(2)}" x2="${(startX + N * sideLen).toFixed(2)}" y2="${topY.toFixed(2)}" />`;
+            mountainPaths += `<line x1="${(startX + botShift).toFixed(2)}" y1="${botY.toFixed(2)}" x2="${(startX + botShift + N * sideLen).toFixed(2)}" y2="${botY.toFixed(2)}" />`;
+
+            const tabBevel = Math.min(4.5, sideLen * 0.16);
+            for (let i = 0; i < N; i++) {
+                // 頂部梯形黏貼片 (黏於上蓋內側)
+                const tx0 = startX + i * sideLen;
+                const tx1 = startX + (i + 1) * sideLen;
+                cutPaths += `<polyline points="${tx0.toFixed(2)},${topY.toFixed(2)} ${(tx0 + tabBevel).toFixed(2)},${(topY - tabH).toFixed(2)} ${(tx1 - tabBevel).toFixed(2)},${(topY - tabH).toFixed(2)} ${tx1.toFixed(2)},${topY.toFixed(2)}" fill="none" />`;
+
+                // 底部梯形黏貼片 (黏於底座內側)
+                const bx0 = startX + botShift + i * sideLen;
+                const bx1 = startX + botShift + (i + 1) * sideLen;
+                cutPaths += `<polyline points="${bx0.toFixed(2)},${botY.toFixed(2)} ${(bx0 + tabBevel).toFixed(2)},${(botY + tabH).toFixed(2)} ${(bx1 - tabBevel).toFixed(2)},${(botY + tabH).toFixed(2)} ${bx1.toFixed(2)},${botY.toFixed(2)}" fill="none" />`;
+            }
+
+            // 標註文字
+            labels += `<text x="${startX}" y="${totalH - 4}" fill="#334155" font-size="3.6" font-family="sans-serif">1:1 Kresling 摺紙燈罩紙膜 | ${N}邊形 × ${layers}層 | 單邊長 a=${sideLen.toFixed(1)}mm | 黑線:裁切 紅實線:山摺(凸) 藍虛線:谷摺(凹)</text>`;
+
+            return `<svg xmlns="http://www.w3.org/2000/svg" width="${totalW}mm" height="${totalH}mm" viewBox="0 0 ${totalW} ${totalH}" style="background:#ffffff;">
+                <g stroke="#e11d48" stroke-width="${strokeW}" fill="none">${mountainPaths}</g>
+                <g stroke="#2563eb" stroke-width="${strokeW}" stroke-dasharray="2.2,1.6" fill="none">${valleyPaths}</g>
+                <g stroke="#0f172a" stroke-width="${(parseFloat(strokeW) * 1.2).toFixed(2)}" fill="none">${cutPaths}</g>
+                ${labels}
+            </svg>`;
+        }
+
+        function renderOrigamiSVG() {
+            const wrapper = document.getElementById('origami-svg-wrapper');
+            wrapper.innerHTML = generateOrigamiSVGString(false);
+            const svgEl = wrapper.querySelector('svg');
+            if (svgEl) {
+                svgEl.style.width = '100%';
+                svgEl.style.maxWidth = '920px';
+                svgEl.style.height = 'auto';
+            }
+        }
+
+        // 檔案下載與列印功能
+        function triggerDownload(content, filename, mimeType) {
+            const blob = new Blob([content], { type: mimeType });
+            const url = URL.createObjectURL(blob);
+            const anchor = document.getElementById('download-anchor');
+            anchor.href = url;
+            anchor.download = filename;
+            anchor.click();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+
+        function downloadLaserSVG() {
+            const svgContent = generateLaserSVGString(true);
+            const filename = `磁控燈雷切版型_${state.sides}邊形_板厚${state.thickness.toFixed(1)}mm.svg`;
+            triggerDownload(svgContent, filename, 'image/svg+xml;charset=utf-8');
+        }
+
+        function downloadOrigamiSVG() {
+            const svgContent = generateOrigamiSVGString(true);
+            const filename = `磁控燈摺紙紙膜_${state.sides}邊形_${state.origamiLayers}層.svg`;
+            triggerDownload(svgContent, filename, 'image/svg+xml;charset=utf-8');
+        }
+
+        /********************************************************************
+         * 1:1 AutoCAD / 雷切機相容 R12 DXF 產生器 (含分層與 ACI 顏色碼)
+         * ACI 顏色：1 = 紅色 (CUT / MOUNTAIN), 5 = 藍色 (ENGRAVE / VALLEY), 7 = 白/黑 (OUTER_CUT)
+         ********************************************************************/
+        class DXFBuilder {
+            constructor() {
+                this.entities = '';
+            }
+            addLine(x1, y1, x2, y2, layer = 'CUT', color = 1) {
+                // 將螢幕座標 Y 軸翻轉為 CAD 笛卡兒座標系 (向上為正)
+                this.entities += `0\nLINE\n8\n${layer}\n62\n${color}\n10\n${x1.toFixed(4)}\n20\n${(-y1).toFixed(4)}\n30\n0.0\n11\n${x2.toFixed(4)}\n21\n${(-y2).toFixed(4)}\n31\n0.0\n`;
+            }
+            addPolyline(points, closed = true, layer = 'CUT', color = 1) {
+                for (let i = 0; i < points.length - 1; i++) {
+                    this.addLine(points[i].x, points[i].y, points[i + 1].x, points[i + 1].y, layer, color);
+                }
+                if (closed && points.length > 2) {
+                    const last = points[points.length - 1];
+                    const first = points[0];
+                    this.addLine(last.x, last.y, first.x, first.y, layer, color);
+                }
+            }
+            addRotatedRect(cx, cy, w, h, radAngle, layer = 'CUT', color = 1) {
+                const hw = w / 2;
+                const hh = h / 2;
+                const corners = [
+                    { x: -hw, y: -hh },
+                    { x: hw, y: -hh },
+                    { x: hw, y: hh },
+                    { x: -hw, y: hh }
+                ];
+                const cosA = Math.cos(radAngle);
+                const sinA = Math.sin(radAngle);
+                const pts = corners.map(p => ({
+                    x: cx + (p.x * cosA - p.y * sinA),
+                    y: cy + (p.x * sinA + p.y * cosA)
+                }));
+                this.addPolyline(pts, true, layer, color);
+            }
+            toDXFString() {
+                return [
+                    '0', 'SECTION',
+                    '2', 'HEADER',
+                    '9', '$ACADVER', '1', 'AC1009',
+                    '9', '$INSUNITS', '70', '4', // 4 = Millimeters (mm)
+                    '0', 'ENDSEC',
+                    '0', 'SECTION',
+                    '2', 'TABLES',
+                    '0', 'TABLE',
+                    '2', 'LAYER',
+                    '70', '4',
+                    '0', 'LAYER', '2', 'CUT', '70', '0', '62', '1', '6', 'CONTINUOUS',
+                    '0', 'LAYER', '2', 'ENGRAVE', '70', '0', '62', '5', '6', 'CONTINUOUS',
+                    '0', 'LAYER', '2', 'MOUNTAIN_FOLD', '70', '0', '62', '1', '6', 'CONTINUOUS',
+                    '0', 'LAYER', '2', 'VALLEY_FOLD', '70', '0', '62', '5', '6', 'CONTINUOUS',
+                    '0', 'ENDTAB',
+                    '0', 'ENDSEC',
+                    '0', 'SECTION',
+                    '2', 'ENTITIES',
+                    this.entities.trim(),
+                    '0', 'ENDSEC',
+                    '0', 'EOF', ''
+                ].join('\n');
+            }
+        }
+
+        function getPolygonCoordArray(cx, cy, radius, sides, rotationOffset = 0) {
+            const pts = [];
+            for (let i = 0; i < sides; i++) {
+                const angle = rotationOffset + (i + 0.5) * (2 * Math.PI / sides);
+                pts.push({
+                    x: cx + radius * Math.cos(angle),
+                    y: cy + radius * Math.sin(angle)
+                });
+            }
+            return pts;
+        }
+
+        function generateLaserDXFString() {
+            const dxf = new DXFBuilder();
+            const N = state.sides;
+            const R_out = state.outerRadius;
+            const { R_in, apothemOut, apothemIn, baseRingCount } = state.derived;
+
+            const magL = Math.max(2, state.magLength - state.kerf);
+            const magW = Math.max(1.5, state.magWidth - state.kerf);
+            const usbW = Math.max(5, state.usbWidth - state.kerf);
+            const rimCenterR = (apothemOut + apothemIn) / 2;
+
+            const parts = [];
+            parts.push({ type: 'base-solid' });
+            for (let i = 0; i < Math.max(1, baseRingCount - 1); i++) {
+                parts.push({ type: 'base-usb-ring' });
+            }
+            if (baseRingCount >= 2) {
+                parts.push({ type: 'base-mag-ring' });
+            } else {
+                parts[1].type = 'base-combined-ring';
+            }
+            parts.push({ type: 'lid-solid' });
+            parts.push({ type: 'lid-mag-ring' });
+
+            const cols = Math.min(3, parts.length);
+            const cellSize = R_out * 2 + 18;
+            const margin = 15;
+            const rotOffset = Math.PI / 2 - Math.PI / N;
+
+            parts.forEach((part, idx) => {
+                const col = idx % cols;
+                const row = Math.floor(idx / cols);
+                const cx = margin + col * cellSize + cellSize / 2;
+                const cy = margin + row * cellSize + cellSize / 2;
+
+                // 1. 外多邊形切割線 (Layer: CUT, 紅色=1)
+                const outerPts = getPolygonCoordArray(cx, cy, R_out, N, rotOffset);
+                dxf.addPolyline(outerPts, true, 'CUT', 1);
+
+                // 2. 內多邊形切割線 或 雕刻定位線
+                const innerPts = getPolygonCoordArray(cx, cy, R_in, N, rotOffset);
+                if (part.type !== 'base-solid' && part.type !== 'lid-solid') {
+                    dxf.addPolyline(innerPts, true, 'CUT', 1);
+                } else {
+                    // 實心底板與頂蓋加上內框雕刻對位線 (Layer: ENGRAVE, 藍色=5)
+                    dxf.addPolyline(innerPts, true, 'ENGRAVE', 5);
+                    if (part.type === 'base-solid') {
+                        // 電池定位雕刻框
+                        dxf.addRotatedRect(cx - 6, cy, 32, 24, 0, 'ENGRAVE', 5);
+                    }
+                }
+
+                // 3. 磁鐵孔位 (Layer: CUT, 紅色=1)
+                if (part.type === 'base-mag-ring' || part.type === 'lid-mag-ring' || part.type === 'base-combined-ring') {
+                    const magEdgeIndices = [];
+                    if (state.magCount === 2) {
+                        magEdgeIndices.push(1, Math.floor(N / 2) + 1);
+                    } else if (state.magCount === 3) {
+                        magEdgeIndices.push(1, Math.floor(N / 3) + 1, Math.floor(2 * N / 3) + 1);
+                    } else {
+                        magEdgeIndices.push(1, Math.floor(N / 4) + 1, Math.floor(N / 2) + 1, Math.floor(3 * N / 4) + 1);
+                    }
+
+                    magEdgeIndices.forEach(edgeIdx => {
+                        const edgeAngle = rotOffset + (edgeIdx + 1) * (2 * Math.PI / N);
+                        const mx = cx + rimCenterR * Math.cos(edgeAngle);
+                        const my = cy + rimCenterR * Math.sin(edgeAngle);
+                        dxf.addRotatedRect(mx, my, magL, magW, edgeAngle + Math.PI / 2, 'CUT', 1);
+                    });
+                }
+
+                // 4. Type-C 充電槽口 (Layer: CUT, 紅色=1)
+                if (part.type === 'base-usb-ring' || part.type === 'base-combined-ring') {
+                    const slotDepth = (apothemOut - apothemIn) + 2;
+                    const sy = cy + apothemIn - 1 + slotDepth / 2;
+                    dxf.addRotatedRect(cx, sy, usbW, slotDepth, 0, 'CUT', 1);
+                }
+            });
+
+            return dxf.toDXFString();
+        }
+
+        function generateOrigamiDXFString() {
+            const dxf = new DXFBuilder();
+            const N = state.sides;
+            const layers = state.origamiLayers;
+            const h = state.layerHeight;
+            const tabH = state.tabWidth;
+            const { sideLen, shiftPerLayer, glueFlapWidth } = state.derived;
+
+            const startX = 12;
+            const startY = 12 + tabH;
+
+            for (let r = 0; r < layers; r++) {
+                const y0 = startY + r * h;
+                const y1 = startY + (r + 1) * h;
+                const xShift0 = r * shiftPerLayer;
+                const xShift1 = (r + 1) * shiftPerLayer;
+
+                // 水平層間谷摺線 (VALLEY_FOLD, 藍色=5)
+                if (r > 0) {
+                    const lxStart = startX + xShift0;
+                    const lxEnd = lxStart + N * sideLen;
+                    dxf.addLine(lxStart, y0, lxEnd, y0, 'VALLEY_FOLD', 5);
+                }
+
+                for (let i = 0; i < N; i++) {
+                    const xTL = startX + xShift0 + i * sideLen;
+                    const xBL = startX + xShift1 + i * sideLen;
+                    const xBR = startX + xShift1 + (i + 1) * sideLen;
+
+                    // 山摺主肋線或最左側外框裁切線
+                    if (i > 0) {
+                        dxf.addLine(xTL, y0, xBL, y1, 'MOUNTAIN_FOLD', 1);
+                    } else {
+                        dxf.addLine(xTL, y0, xBL, y1, 'CUT', 7);
+                    }
+
+                    // 對角谷摺線 (VALLEY_FOLD, 藍色=5)
+                    dxf.addLine(xTL, y0, xBR, y1, 'VALLEY_FOLD', 5);
+                }
+
+                // 最右側山摺線與梯形黏貼邊外框
+                const xRightTop = startX + xShift0 + N * sideLen;
+                const xRightBot = startX + xShift1 + N * sideLen;
+                dxf.addLine(xRightTop, y0, xRightBot, y1, 'MOUNTAIN_FOLD', 1);
+
+                const flapXTop = xRightTop + glueFlapWidth;
+                const flapXBot = xRightBot + glueFlapWidth;
+                const taper = Math.min(4, h * 0.2);
+                dxf.addPolyline([
+                    { x: xRightTop, y: y0 },
+                    { x: flapXTop, y: y0 + taper },
+                    { x: flapXBot, y: y1 - taper },
+                    { x: xRightBot, y: y1 }
+                ], false, 'CUT', 7);
+            }
+
+            // 頂部與底部水平山摺線及梯形黏貼片
+            const topY = startY;
+            const botY = startY + layers * h;
+            const botShift = layers * shiftPerLayer;
+
+            dxf.addLine(startX, topY, startX + N * sideLen, topY, 'MOUNTAIN_FOLD', 1);
+            dxf.addLine(startX + botShift, botY, startX + botShift + N * sideLen, botY, 'MOUNTAIN_FOLD', 1);
+
+            const tabBevel = Math.min(4.5, sideLen * 0.16);
+            for (let i = 0; i < N; i++) {
+                const tx0 = startX + i * sideLen;
+                const tx1 = startX + (i + 1) * sideLen;
+                dxf.addPolyline([
+                    { x: tx0, y: topY },
+                    { x: tx0 + tabBevel, y: topY - tabH },
+                    { x: tx1 - tabBevel, y: topY - tabH },
+                    { x: tx1, y: topY }
+                ], false, 'CUT', 7);
+
+                const bx0 = startX + botShift + i * sideLen;
+                const bx1 = startX + botShift + (i + 1) * sideLen;
+                dxf.addPolyline([
+                    { x: bx0, y: botY },
+                    { x: bx0 + tabBevel, y: botY + tabH },
+                    { x: bx1 - tabBevel, y: botY + tabH },
+                    { x: bx1, y: botY }
+                ], false, 'CUT', 7);
+            }
+
+            return dxf.toDXFString();
+        }
+
+        function downloadLaserDXF() {
+            const dxfContent = generateLaserDXFString();
+            const filename = `磁控燈雷切版型_${state.sides}邊形_板厚${state.thickness.toFixed(1)}mm.dxf`;
+            triggerDownload(dxfContent, filename, 'application/dxf;charset=utf-8');
+        }
+
+        function downloadOrigamiDXF() {
+            const dxfContent = generateOrigamiDXFString();
+            const filename = `磁控燈摺紙紙膜_${state.sides}邊形_${state.origamiLayers}層.dxf`;
+            triggerDownload(dxfContent, filename, 'application/dxf;charset=utf-8');
+        }
+
+        function printOrigamiPattern() {
+            switchTab('origami');
+            setTimeout(() => window.print(), 200);
+        }
+
+        /********************************************************************
+         * 3D 磁控互動預覽 (Three.js 渲染木座分層、Kresling 摺紙網格、磁控發光)
+         ********************************************************************/
+        let scene, camera, renderer, lampGroup;
+        let pointLight, internalGlowMesh, origamiMesh, origamiWireframe;
+        let isDragging = false;
+        let prevMouse = { x: 0, y: 0 };
+        let cameraSpherical = { radius: 220, theta: 0.6, phi: 1.1 };
+
+        function initThreeJS() {
+            const container = document.getElementById('three-container');
+            const width = container.clientWidth || 800;
+            const height = container.clientHeight || 600;
+
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x0b1120);
+
+            camera = new THREE.PerspectiveCamera(42, width / height, 1, 1500);
+            updateCameraPosition();
+
+            renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(width, height);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.shadowMap.enabled = true;
+            container.innerHTML = '';
+            container.appendChild(renderer.domElement);
+
+            // 環境光與外部方向光
+            const ambientLight = new THREE.AmbientLight(0x94a3b8, 0.55);
+            scene.add(ambientLight);
+
+            const dirLight = new THREE.DirectionalLight(0xffffff, 0.65);
+            dirLight.position.set(120, 200, 150);
+            scene.add(dirLight);
+
+            // 燈具群組
+            lampGroup = new THREE.Group();
+            scene.add(lampGroup);
+
+            // 滑鼠與觸控視角控制
+            const dom = renderer.domElement;
+            dom.addEventListener('mousedown', e => {
+                isDragging = true;
+                prevMouse = { x: e.clientX, y: e.clientY };
+            });
+            window.addEventListener('mouseup', () => { isDragging = false; });
+            window.addEventListener('mousemove', e => {
+                if (!isDragging) return;
+                const dx = e.clientX - prevMouse.x;
+                const dy = e.clientY - prevMouse.y;
+                prevMouse = { x: e.clientX, y: e.clientY };
+                cameraSpherical.theta -= dx * 0.008;
+                cameraSpherical.phi = Math.max(0.2, Math.min(Math.PI - 0.2, cameraSpherical.phi - dy * 0.008));
+                updateCameraPosition();
+            });
+            dom.addEventListener('wheel', e => {
+                e.preventDefault();
+                cameraSpherical.radius = Math.max(100, Math.min(420, cameraSpherical.radius + e.deltaY * 0.15));
+                updateCameraPosition();
+            }, { passive: false });
+
+            // Touch 事件支援
+            dom.addEventListener('touchstart', e => {
+                if (e.touches.length === 1) {
+                    isDragging = true;
+                    prevMouse = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+                }
+            }, { passive: true });
+            window.addEventListener('touchend', () => { isDragging = false; });
+            window.addEventListener('touchmove', e => {
+                if (!isDragging || e.touches.length !== 1) return;
+                const dx = e.touches[0].clientX - prevMouse.x;
+                const dy = e.touches[0].clientY - prevMouse.y;
+                prevMouse = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+                cameraSpherical.theta -= dx * 0.008;
+                cameraSpherical.phi = Math.max(0.2, Math.min(Math.PI - 0.2, cameraSpherical.phi - dy * 0.008));
+                updateCameraPosition();
+            }, { passive: true });
+
+            window.addEventListener('resize', onWindowResize);
+        }
+
+        function updateCameraPosition() {
+            if (!camera) return;
+            const { radius, theta, phi } = cameraSpherical;
+            camera.position.x = radius * Math.sin(phi) * Math.sin(theta);
+            camera.position.y = radius * Math.cos(phi);
+            camera.position.z = radius * Math.sin(phi) * Math.cos(theta);
+            camera.lookAt(0, 10, 0);
+        }
+
+        function onWindowResize() {
+            if (!renderer || !camera) return;
+            const container = document.getElementById('three-container');
+            if (!container || container.clientWidth === 0) return;
+            camera.aspect = container.clientWidth / container.clientHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(container.clientWidth, container.clientHeight);
+        }
+
+        // 建立多邊形木板 ExtrudeGeometry (實心或中空框)
+        function createPolygonBoardMesh(rOut, rIn, sides, thickness, woodMat, edgeMat) {
+            const shape = new THREE.Shape();
+            const rotOffset = Math.PI / 2 - Math.PI / sides;
+            for (let i = 0; i < sides; i++) {
+                const angle = rotOffset + (i + 0.5) * (2 * Math.PI / sides);
+                const x = rOut * Math.cos(angle);
+                const y = rOut * Math.sin(angle);
+                if (i === 0) shape.moveTo(x, y);
+                else shape.lineTo(x, y);
+            }
+            shape.closePath();
+
+            if (rIn > 0) {
+                const hole = new THREE.Path();
+                for (let i = 0; i < sides; i++) {
+                    const angle = rotOffset + (i + 0.5) * (2 * Math.PI / sides);
+                    const x = rIn * Math.cos(angle);
+                    const y = rIn * Math.sin(angle);
+                    if (i === 0) hole.moveTo(x, y);
+                    else hole.lineTo(x, y);
+                }
+                hole.closePath();
+                shape.holes.push(hole);
+            }
+
+            const extrudeSettings = { depth: thickness - 0.15, bevelEnabled: false };
+            const geom = new THREE.ExtrudeGeometry(shape, extrudeSettings);
+            geom.rotateX(-Math.PI / 2);
+            return new THREE.Mesh(geom, [woodMat, edgeMat]);
+        }
+
+        // 建立 3D Kresling 摺紙手風琴幾何體
+        function createKreslingOrigamiGeometry(sides, layers, rOrigami, totalHeight, totalTwistAngle) {
+            const geom = new THREE.BufferGeometry();
+            const positions = [];
+            const indices = [];
+
+            const layerH = totalHeight / layers;
+            const dThetaPerLayer = totalTwistAngle / layers;
+
+            // 產生每一層的頂點環
+            const rings = [];
+            for (let l = 0; l <= layers; l++) {
+                const y = l * layerH;
+                const twist = l * dThetaPerLayer;
+                const ringPts = [];
+                for (let i = 0; i < sides; i++) {
+                    const angle = twist + (i + 0.5) * (2 * Math.PI / sides);
+                    ringPts.push(new THREE.Vector3(
+                        rOrigami * Math.cos(angle),
+                        y,
+                        rOrigami * Math.sin(angle)
+                    ));
+                }
+                rings.push(ringPts);
+            }
+
+            // 組裝每個區段的兩個三角形 (構成 Kresling 凹凸折面)
+            let vertIdx = 0;
+            for (let l = 0; l < layers; l++) {
+                const botRing = rings[l];
+                const topRing = rings[l + 1];
+                for (let i = 0; i < sides; i++) {
+                    const nextI = (i + 1) % sides;
+                    const pBL = botRing[i];
+                    const pBR = botRing[nextI];
+                    const pTL = topRing[i];
+                    const pTR = topRing[nextI];
+
+                    // 三角形 1: (pBL, pBR, pTR)
+                    positions.push(pBL.x, pBL.y, pBL.z, pBR.x, pBR.y, pBR.z, pTR.x, pTR.y, pTR.z);
+                    indices.push(vertIdx, vertIdx + 1, vertIdx + 2);
+                    vertIdx += 3;
+
+                    // 三角形 2: (pBL, pTR, pTL)
+                    positions.push(pBL.x, pBL.y, pBL.z, pTR.x, pTR.y, pTR.z, pTL.x, pTL.y, pTL.z);
+                    indices.push(vertIdx, vertIdx + 1, vertIdx + 2);
+                    vertIdx += 3;
+                }
+            }
+
+            geom.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+            geom.setIndex(indices);
+            geom.computeVertexNormals();
+            return geom;
+        }
+
+        function rebuild3DScene() {
+            if (!lampGroup) return;
+
+            // 清除舊模型
+            while (lampGroup.children.length > 0) {
+                const child = lampGroup.children[0];
+                lampGroup.remove(child);
+            }
+
+            const N = state.sides;
+            const R_out = state.outerRadius;
+            const T = state.thickness;
+            const { R_in, R_origami, apothemOut, apothemIn, baseRingCount } = state.derived;
+
+            // 計算當前展開高度與磁控開關導通狀態
+            const minPaperH = state.origamiLayers * 1.4;
+            const maxPaperH = state.origamiLayers * state.layerHeight * 0.78;
+            const currentPaperH = minPaperH + state.openRatio * (maxPaperH - minPaperH);
+            const explodeGap = state.exploded ? 14 : 0;
+
+            // 磁控判斷：當開合比例 > 15% 時，磁鐵遠離常閉磁簧開關，LED 導通點亮
+            const isLampOn = state.openRatio > 0.15;
+            const lightIntensity = isLampOn ? (0.4 + 0.6 * state.openRatio) : 0;
+
+            // 更新頂部磁簧開關狀態徽章
+            const badge = document.getElementById('reed-state-badge');
+            const indicator = document.getElementById('lamp-status-indicator');
+            if (isLampOn) {
+                badge.textContent = '拉開導通・點亮中 (ON)';
+                badge.className = 'px-2 py-0.5 text-[11px] font-bold rounded-full bg-amber-500 text-slate-950';
+                indicator.className = 'w-11 h-11 rounded-xl bg-amber-500/20 border border-amber-400 flex items-center justify-center transition-all duration-300 shadow-lg shadow-amber-500/30';
+            } else {
+                badge.textContent = '磁鐵吸合・斷電熄滅 (OFF)';
+                badge.className = 'px-2 py-0.5 text-[11px] font-bold rounded-full bg-slate-700 text-slate-300';
+                indicator.className = 'w-11 h-11 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center transition-all duration-300';
+            }
+
+            // 材質設定：松木/樺木合板表面 + 雷切焦黑邊緣
+            const woodSurfaceMat = new THREE.MeshStandardMaterial({ color: 0xe6ccb2, roughness: 0.65 });
+            const laserCharEdgeMat = new THREE.MeshStandardMaterial({ color: 0x451a03, roughness: 0.85 });
+            const magnetMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.85, roughness: 0.2 });
+
+            const baseYStart = -35;
+
+            // 1. 建立下底座各層木板 (反映真實板材厚度 T 與自動分層)
+            // 1a. 實心底板
+            const bottomSolidMesh = createPolygonBoardMesh(R_out, 0, N, T, woodSurfaceMat, laserCharEdgeMat);
+            bottomSolidMesh.position.y = baseYStart - explodeGap;
+            lampGroup.add(bottomSolidMesh);
+
+            // 1b. 中空疊加框層
+            for (let i = 0; i < baseRingCount; i++) {
+                const ringMesh = createPolygonBoardMesh(R_out, R_in, N, T, woodSurfaceMat, laserCharEdgeMat);
+                ringMesh.position.y = baseYStart + (i + 1) * T + i * (explodeGap * 0.4);
+                lampGroup.add(ringMesh);
+            }
+
+            const baseTopY = baseYStart + (baseRingCount + 1) * T + (baseRingCount - 1) * (explodeGap * 0.4);
+
+            // 2. 建立底座內部電子零件 (鋰電池、TP4056、向上彎曲的暖白 LED 燈條)
+            const battGeom = new THREE.BoxGeometry(26, 4.5, 18);
+            const battMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.4 });
+            const battMesh = new THREE.Mesh(battGeom, battMat);
+            battMesh.position.set(-6, baseYStart + T + 2.5, 0);
+            lampGroup.add(battMesh);
+
+            const tpGeom = new THREE.BoxGeometry(14, 2, 22);
+            const tpMat = new THREE.MeshStandardMaterial({ color: 0x1d4ed8 });
+            const tpMesh = new THREE.Mesh(tpGeom, tpMat);
+            tpMesh.position.set(16, baseYStart + T + 1.5, 4);
+            lampGroup.add(tpMesh);
+
+            // 內部拱形 LED 燈條與光源
+            const ledCurve = new THREE.CatmullRomCurve3([
+                new THREE.Vector3(-15, baseYStart + T + 2, -8),
+                new THREE.Vector3(0, baseYStart + T + 12 + state.openRatio * 10, 0),
+                new THREE.Vector3(15, baseYStart + T + 2, 8)
+            ]);
+            const ledStripGeom = new THREE.TubeGeometry(ledCurve, 20, 2.2, 8, false);
+            const ledStripMat = new THREE.MeshStandardMaterial({
+                color: isLampOn ? 0xfef08a : 0x38bdf8,
+                emissive: isLampOn ? 0xf59e0b : 0x000000,
+                emissiveIntensity: isLampOn ? 2.2 : 0
+            });
+            internalGlowMesh = new THREE.Mesh(ledStripGeom, ledStripMat);
+            lampGroup.add(internalGlowMesh);
+
+            // 內部暖黃色點光源
+            pointLight = new THREE.PointLight(0xffb703, lightIntensity * 2.6, 220);
+            pointLight.position.set(0, baseTopY + currentPaperH / 2, 0);
+            lampGroup.add(pointLight);
+
+            // 3. 建立 Kresling 摺紙燈罩 3D 模型 (隨拉開比例旋轉與伸展)
+            const totalTwist = state.origamiLayers * (0.35 + (1 - state.openRatio) * 0.55);
+            const origamiGeom = createKreslingOrigamiGeometry(N, state.origamiLayers, R_origami, currentPaperH, totalTwist);
+
+            const paperMat = new THREE.MeshStandardMaterial({
+                color: 0xffffff,
+                emissive: isLampOn ? 0xff9e00 : 0x000000,
+                emissiveIntensity: lightIntensity * 0.55,
+                roughness: 0.4,
+                side: THREE.DoubleSide,
+                transparent: true,
+                opacity: 0.92,
+                flatShading: true
+            });
+            origamiMesh = new THREE.Mesh(origamiGeom, paperMat);
+            origamiMesh.position.y = baseTopY + explodeGap * 0.5;
+            lampGroup.add(origamiMesh);
+
+            // 摺痕線框強化視覺立體感
+            const wireGeom = new THREE.WireframeGeometry(origamiGeom);
+            const wireMat = new THREE.LineBasicMaterial({
+                color: isLampOn ? 0xd97706 : 0x64748b,
+                transparent: true,
+                opacity: 0.45
+            });
+            origamiWireframe = new THREE.LineSegments(wireGeom, wireMat);
+            origamiWireframe.position.copy(origamiMesh.position);
+            lampGroup.add(origamiWireframe);
+
+            // 4. 建立上蓋木板 (1 層磁鐵內框 + 1 層實心頂蓋)
+            const lidStartY = origamiMesh.position.y + currentPaperH + explodeGap * 0.5;
+            const lidRingMesh = createPolygonBoardMesh(R_out, R_in, N, T, woodSurfaceMat, laserCharEdgeMat);
+            lidRingMesh.position.y = lidStartY;
+            lidRingMesh.rotation.y = totalTwist;
+            lampGroup.add(lidRingMesh);
+
+            const lidSolidMesh = createPolygonBoardMesh(R_out, 0, N, T, woodSurfaceMat, laserCharEdgeMat);
+            lidSolidMesh.position.y = lidStartY + T + explodeGap;
+            lidSolidMesh.rotation.y = totalTwist;
+            lampGroup.add(lidSolidMesh);
+
+            // 5. 在底座與上蓋邊框嵌入長方形釹鐵硼磁鐵
+            const rimCenterR = (apothemOut + apothemIn) / 2;
+            const rotOffset = Math.PI / 2 - Math.PI / N;
+            for (let m = 0; m < state.magCount; m++) {
+                const edgeIdx = Math.floor(m * N / state.magCount) + 1;
+                const angle = rotOffset + (edgeIdx + 1) * (2 * Math.PI / N);
+                const mGeom = new THREE.BoxGeometry(state.magLength, T * 0.9, state.magWidth);
+
+                // 底座磁鐵
+                const baseMag = new THREE.Mesh(mGeom, magnetMat);
+                baseMag.position.set(rimCenterR * Math.cos(angle), baseTopY - T / 2, rimCenterR * Math.sin(angle));
+                baseMag.rotation.y = -angle + Math.PI / 2;
+                lampGroup.add(baseMag);
+
+                // 上蓋磁鐵
+                const lidAngle = angle - totalTwist;
+                const lidMag = new THREE.Mesh(mGeom, magnetMat);
+                lidMag.position.set(rimCenterR * Math.cos(lidAngle), lidStartY + T / 2, rimCenterR * Math.sin(lidAngle));
+                lidMag.rotation.y = -lidAngle + Math.PI / 2;
+                lampGroup.add(lidMag);
+            }
+        }
+
+        function updateOpenRatio(val) {
+            state.openRatio = parseFloat(val) / 100;
+            rebuild3DScene();
+        }
+
+        function toggleExplodedView() {
+            state.exploded = !state.exploded;
+            const btn = document.getElementById('btn-explode');
+            btn.textContent = state.exploded ? '爆炸分解視圖：開' : '爆炸分解視圖：關';
+            btn.className = state.exploded
+                ? 'px-3 py-1.5 bg-sky-500 text-slate-950 font-semibold text-xs rounded-lg transition shadow'
+                : 'px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs rounded-lg transition';
+            rebuild3DScene();
+        }
+
+        // 自動開合展示動畫
+        let animDirection = -1;
+        function animateLampToggle() {
+            if (state.autoAnimating) {
+                state.autoAnimating = false;
+                return;
+            }
+            state.autoAnimating = true;
+            animDirection = state.openRatio > 0.5 ? -1 : 1;
+        }
+
+        function animateLoop() {
+            requestAnimationFrame(animateLoop);
+
+            if (state.autoAnimating) {
+                state.openRatio += animDirection * 0.015;
+                if (state.openRatio <= 0) {
+                    state.openRatio = 0;
+                    animDirection = 1;
+                    state.autoAnimating = false;
+                } else if (state.openRatio >= 0.88) {
+                    state.openRatio = 0.88;
+                    animDirection = -1;
+                    state.autoAnimating = false;
+                }
+                document.getElementById('sim-open-ratio').value = Math.round(state.openRatio * 100);
+                rebuild3DScene();
+            }
+
+            if (renderer && scene && camera) {
+                renderer.render(scene, camera);
+            }
+        }
+
+        window.onload = function () {
+            initThreeJS();
+            updateParameters();
+            animateLoop();
+        };
+    </script>
+
+<footer id="site-author-footer" style="margin-top:24px; padding:14px 18px; text-align:center; font-size:13px; color:#94a3b8; border-top:1px solid rgba(148,163,184,0.22); background:rgba(10,16,30,0.92); font-family:'Segoe UI','PingFang TC','Microsoft JhengHei',sans-serif;">作者：臺中市大雅國中林永祥老師｜信箱：<a href="mailto:9502@tyjh.tc.edu.tw" style="color:#7dd3fc; text-decoration:none; font-weight:700;">9502@tyjh.tc.edu.tw</a> ｜ 國中創客與生活科技課程・創意雷切線上實作工坊</footer>
+</body>
+</html>

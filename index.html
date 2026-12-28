@@ -512,10 +512,11 @@
     <!-- Maker Topic Filter Bar -->
     <div class="filter-group-wrap" id="filterBar" aria-label="創客專題分類頁籤">
       <div class="filter-row">
-        <button class="filter-btn active" data-f="all" type="button">🛠️ 全部創客專題 (4 上線＋2 藍圖)</button>
-        <button class="filter-btn" data-f="live" type="button">🚀 已上線專題 (4)</button>
+        <button class="filter-btn active" data-f="all" type="button">🛠️ 全部創客專題 (4 核心＋4 創意雷切實作＋2 藍圖)</button>
+        <button class="filter-btn" data-f="live" type="button">🚀 核心旗艦單元 (4)</button>
         <button class="filter-btn" data-f="m-fab" type="button">🏭 數位製造原理：3D列印 &amp; 雷切 (2)</button>
         <button class="filter-btn" data-f="m-cad" type="button">📐 Onshape 實戰繪圖：3D &amp; 雷切 (2)</button>
+        <button class="filter-btn" data-f="m-creative" type="button" style="border-color:rgba(245,158,11,0.55); color:#fde68a;">⚡ 創意雷切線上實作工坊 (4)</button>
         <button class="filter-btn" data-f="planned" type="button">🗺️ 規劃中創客主題 (2)</button>
       </div>
     </div>
@@ -524,6 +525,15 @@
     <div id="liveSection">
       <div class="sec-title">🛠️ 已上線創客旗艦專題 <span class="count-badge" id="liveCount">4 單元已上線</span></div>
       <section class="units-grid" id="liveGrid"></section>
+    </div>
+
+    <!-- Creative Laser Interactive Online Studio Section (4 Parametric SVG/DXF Apps) -->
+    <div id="creativeLaserSection" style="margin-top:26px;">
+      <div class="sec-title" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <div>⚡ 創意雷切線上實作工坊（參數化板厚補償 × 3D 預組裝 × 一鍵匯出 SVG / DXF） <span class="count-badge" style="background:rgba(245,158,11,0.18); border-color:rgba(245,158,11,0.55); color:#fde68a;">4 大互動工具直接上線實作</span></div>
+        <a class="btn amber sm" href="./creative-laser/" target="_blank">⚡ 開啟創意雷切工坊總覽 ↗</a>
+      </div>
+      <section class="units-grid" id="creativeLaserGrid"></section>
     </div>
 
     <!-- Planned Expansion Roadmap Section -->
@@ -696,6 +706,41 @@
       }
     ];
 
+    const CREATIVE_LASER_APPS = [
+      {
+        theme: 'teal',
+        chap: '創意雷切實作 01｜物理力學教具數位製造',
+        title: '🌉 力學橋樑雷切圖與 3D 組裝產生器',
+        desc: '支援動態板材厚度（t）與割縫補償（t−k）計算，內建 Three.js 3D 結構預組裝與受力展示，一鍵下載 1:1 比例 SVG / DXF 雷切檔！',
+        pills: ['📐 動態板厚×Kerf補償', '🧊 Three.js 3D 預組裝', '📄 匯出 1:1 SVG / DXF'],
+        url: 'https://otterlin.github.io/maker-srl-hub/creative-laser/bridge-laser.html'
+      },
+      {
+        theme: 'sky',
+        chap: '創意雷切實作 02｜40×60 機電整合專題',
+        title: '🕹️ 3mm 椴木板夾娃娃機雷切圖生成器',
+        desc: '整合 ESP32＋N20 四爪＋TT 馬達×3＋8mm 光軸，支援 2.7～5.0mm 板厚與光軸孔徑微調、3D 預組裝，一鍵匯出第 1、2 張 600×400mm DXF / SVG！',
+        pills: ['🤖 ESP32＋N20＋TT×3', '🔧 板厚／Kerf／8mm光軸微調', '📄 雙張 600×400 DXF/SVG'],
+        url: 'https://otterlin.github.io/maker-srl-hub/creative-laser/claw-machine.html'
+      },
+      {
+        theme: 'amber',
+        chap: '創意雷切實作 03｜光影摺紙 STEAM 專題',
+        title: '🏮 磁控摺紙手風琴燈參數化設計器',
+        desc: '結合參數化雷切木座、Kresling 摺紙紙膜與磁簧開關電路，提供 3D 磁控開合點燈模擬與組裝指南，一鍵匯出木座與紙膜 SVG / DXF！',
+        pills: ['🧲 3D 磁控開合發光模擬', '📜 Kresling 摺紙紙膜', '💡 磁簧開關電路指南'],
+        url: 'https://otterlin.github.io/maker-srl-hub/creative-laser/origami-lamp.html'
+      },
+      {
+        theme: 'rose',
+        chap: '創意雷切實作 04｜動態機構聲響藝術',
+        title: '🔔 TT 馬達 × 聖誕鈴鐺雷切創客工作坊',
+        desc: '以金銀紅鈴鐺搭配 TT 減速馬達與 3mm/5mm 密集板，提供凸輪敲擊鐘塔、摩天輪旋轉與曲柄搖臂三大動態機構模擬與實作規劃器！',
+        pills: ['⚙️ 凸輪敲擊／摩天輪／曲柄', '🎬 SVG 即時動態機構模擬', '📋 雷切與配線實作規劃'],
+        url: 'https://otterlin.github.io/maker-srl-hub/creative-laser/bell-motor.html'
+      }
+    ];
+
     const PLANNED_UNITS = [
       {
         sem: 'planned', ch: 'planned', theme: 'teal',
@@ -750,10 +795,14 @@
         pill.textContent = '⚪ 雲端試算表：未綁定（可單獨於各單元設定）';
       }
 
-      const shownLive = LIVE_UNITS.filter(u => activeFilter === 'all' || activeFilter === 'live' || u.sem === activeFilter || u.ch === activeFilter);
-      const shownPlan = (activeFilter === 'live' || activeFilter === 'm-fab' || activeFilter === 'm-cad') ? [] : PLANNED_UNITS.filter(u => activeFilter === 'all' || u.sem === activeFilter);
+      const shownLive = activeFilter === 'm-creative'
+        ? []
+        : LIVE_UNITS.filter(u => activeFilter === 'all' || activeFilter === 'live' || u.sem === activeFilter || u.ch === activeFilter);
+      const shownCreative = (activeFilter === 'all' || activeFilter === 'm-creative' || activeFilter === 'm-fab') ? CREATIVE_LASER_APPS : [];
+      const shownPlan = (activeFilter === 'live' || activeFilter === 'm-fab' || activeFilter === 'm-cad' || activeFilter === 'm-creative') ? [] : PLANNED_UNITS.filter(u => activeFilter === 'all' || u.sem === activeFilter);
 
       document.getElementById('liveSection').style.display = shownLive.length ? 'block' : 'none';
+      document.getElementById('creativeLaserSection').style.display = shownCreative.length ? 'block' : 'none';
       document.getElementById('planSection').style.display = shownPlan.length ? 'block' : 'none';
       document.getElementById('liveCount').textContent = `${shownLive.length} 單元已上線`;
 
@@ -815,6 +864,32 @@
             isTeacher ? '觀課師長掃碼瀏覽說觀課流程、下載檔案或填寫線上議課建議' : '學生掃碼直接進入創客實驗室、SOP 排序遊戲與 8 格機構安全填圖測驗',
             url
           );
+        });
+      });
+
+      const creativeGrid = document.getElementById('creativeLaserGrid');
+      creativeGrid.innerHTML = shownCreative.map((c, ci) => `
+        <article class="unit-card ${c.theme}">
+          <div class="unit-head">
+            <div>
+              <span class="unit-chap">${c.chap}</span><span class="status-live">⚡ 線上實作</span>
+              <h2>${c.title}</h2>
+            </div>
+            <button class="btn outline sm" data-creative-qr="${ci}" type="button" title="投影本實作工具 QR Code">📱 QR</button>
+          </div>
+          <p class="unit-desc">${c.desc}</p>
+          <div class="feature-pills">${c.pills.map(p => `<span class="fpill">${p}</span>`).join('')}</div>
+          <div class="btn-row">
+            <a class="btn ${c.theme}" href="${c.url}" target="_blank">🚀 立即線上實作＆匯出圖檔 →</a>
+            <a class="btn outline" href="./creative-laser/" target="_blank">⚡ 切換其他創意雷切工具</a>
+          </div>
+        </article>
+      `).join('');
+
+      creativeGrid.querySelectorAll('[data-creative-qr]').forEach(btn => {
+        const c = shownCreative[Number(btn.dataset.creativeQr)];
+        btn.addEventListener('click', () => {
+          openQrModal(c.title, '學生掃碼立即線上調整板厚與 Kerf、預覽 3D 組裝並匯出 1:1 雷切檔！', c.url);
         });
       });
 

@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>⚡ 創意雷切線上實作工坊｜4 大參數化 SVG／DXF 產生器與 3D 預組裝｜創客專題</title>
+  <style>
+    :root {
+      --bg: #070d1a;
+      --card: rgba(18, 28, 50, 0.94);
+      --border: rgba(148, 163, 184, 0.25);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --amber: #f59e0b;
+      --gold: #fde68a;
+      --cyan: #38bdf8;
+      --emerald: #34d399;
+      --rose: #fb7185;
+      --purple: #c084fc;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background:
+        radial-gradient(circle at 12% 0%, rgba(245, 158, 11, 0.16) 0%, transparent 42%),
+        radial-gradient(circle at 88% 10%, rgba(56, 189, 248, 0.14) 0%, transparent 42%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+    #island-return-nav {
+      background: rgba(10, 16, 30, 0.96);
+      border-bottom: 1px solid rgba(245, 158, 11, 0.35);
+      padding: 8px 14px;
+      display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+      position: sticky; top: 0; z-index: 9999; backdrop-filter: blur(8px);
+    }
+    #island-return-nav a {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 5px 12px; border-radius: 999px; text-decoration: none;
+      font-size: 0.8rem; font-weight: 800; color: #e2e8f0;
+      background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(148, 163, 184, 0.3);
+      transition: all 0.15s;
+    }
+    #island-return-nav a:hover { border-color: var(--amber); color: #fff; }
+    #island-return-nav a.active {
+      background: linear-gradient(135deg, #f59e0b, #ea580c); border-color: transparent; color: #fff;
+      box-shadow: 0 3px 12px rgba(245, 158, 11, 0.35);
+    }
+    .container { max-width: 1200px; margin: 0 auto; padding: 20px 16px 44px; }
+    .hero {
+      background: linear-gradient(135deg, rgba(17, 24, 39, 0.96), rgba(120, 53, 15, 0.45), rgba(15, 23, 42, 0.95));
+      border: 1.5px solid rgba(245, 158, 11, 0.5); border-radius: 22px;
+      padding: 26px 28px; margin-bottom: 20px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.48);
+    }
+    .hero-tag {
+      display: inline-block; padding: 4px 12px; border-radius: 999px;
+      background: rgba(245, 158, 11, 0.2); border: 1px solid rgba(245, 158, 11, 0.55);
+      color: var(--gold); font-size: 0.78rem; font-weight: 800; margin-bottom: 8px;
+    }
+    .hero h1 { font-size: 1.75rem; color: #fff; margin-bottom: 8px; }
+    .hero p { font-size: 0.93rem; color: #cbd5e1; max-width: 840px; }
+    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .card {
+      background: var(--card); border: 1.5px solid var(--border); border-radius: 20px;
+      padding: 20px 22px; display: flex; flex-direction: column; gap: 11px;
+      transition: transform 0.16s, border-color 0.16s, box-shadow 0.16s;
+    }
+    .card:hover { transform: translateY(-3px); border-color: rgba(245, 158, 11, 0.65); box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45); }
+    .card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .badge {
+      font-size: 0.75rem; font-weight: 900; padding: 3px 10px; border-radius: 999px;
+      background: rgba(245, 158, 11, 0.18); border: 1px solid rgba(245, 158, 11, 0.5); color: var(--gold);
+    }
+    .badge.sky { background: rgba(56, 189, 248, 0.18); border-color: rgba(56, 189, 248, 0.5); color: #bae6fd; }
+    .badge.emerald { background: rgba(52, 211, 153, 0.18); border-color: rgba(52, 211, 153, 0.5); color: #a7f3d0; }
+    .badge.rose { background: rgba(251, 113, 133, 0.18); border-color: rgba(251, 113, 133, 0.5); color: #fecdd3; }
+    .card h2 { font-size: 1.24rem; color: #fff; line-height: 1.35; }
+    .card p { font-size: 0.88rem; color: #cbd5e1; }
+    .pills { display: flex; flex-wrap: wrap; gap: 6px; }
+    .pill {
+      font-size: 0.74rem; font-weight: 700; padding: 3px 9px; border-radius: 8px;
+      background: rgba(7, 13, 26, 0.7); border: 1px solid rgba(148, 163, 184, 0.25); color: #e2e8f0;
+    }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 6px; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px; padding: 9px 15px; border-radius: 10px;
+      font-size: 0.84rem; font-weight: 800; text-decoration: none; cursor: pointer; border: none; font-family: inherit;
+    }
+    .btn.amber { background: linear-gradient(135deg, #f59e0b, #d97706); color: #1c1002; }
+    .btn.sky { background: linear-gradient(135deg, #38bdf8, #0284c7); color: #fff; }
+    .btn.emerald { background: linear-gradient(135deg, #34d399, #059669); color: #022c22; }
+    .btn.rose { background: linear-gradient(135deg, #fb7185, #e11d48); color: #fff; }
+    .btn.outline { background: rgba(255, 255, 255, 0.06); color: #e2e8f0; border: 1px solid rgba(148, 163, 184, 0.35); }
+    .btn:hover { filter: brightness(1.08); }
+
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(4, 8, 20, 0.78); display: none;
+      align-items: center; justify-content: center; z-index: 10000; padding: 16px;
+    }
+    .modal-bg.open { display: flex; }
+    .modal-box {
+      background: #0f172a; border: 1.5px solid rgba(245, 158, 11, 0.55); border-radius: 18px;
+      max-width: 400px; width: 100%; padding: 22px; text-align: center;
+    }
+    .modal-box img { width: 220px; height: 220px; background: #fff; padding: 8px; border-radius: 12px; margin: 10px auto; display: block; }
+    footer {
+      margin-top: 32px; padding: 16px; text-align: center; font-size: 0.83rem; color: var(--muted);
+      border-top: 1px solid rgba(148, 163, 184, 0.2);
+    }
+    @media (max-width: 780px) { .grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <nav id="island-return-nav" aria-label="創客創意雷切與跨島快速導覽">
+    <a href="https://otterlin.github.io/maker-srl-hub/" style="color:#fde68a;">🛠️ 回到創客課程總入口</a>
+    <a class="active" href="./index.html">⚡ 創意雷切工坊總覽</a>
+    <a href="./bridge-laser.html">🌉 力學橋樑</a>
+    <a href="./claw-machine.html">🕹️ 夾娃娃機</a>
+    <a href="./origami-lamp.html">🏮 磁控摺紙燈</a>
+    <a href="./bell-motor.html">🔔 聖誕鈴鐺</a>
+    <a href="https://otterlin.github.io/bio7-srl-hub/" style="color:#86efac;">🧬 生物</a>
+    <a href="https://otterlin.github.io/phychem-srl-hub/" style="color:#bae6fd;">⚛️ 理化</a>
+    <a href="https://otterlin.github.io/earth-srl-hub/" style="color:#c4b5fd;">🌍 地科</a>
+  </nav>
+
+  <main class="container">
+    <header class="hero">
+      <span class="hero-tag">⚡ 創客專題線上實作工坊｜1:1 參數化板厚補償（Kerf）× Three.js 3D 預組裝 × 一鍵輸出 SVG / DXF</span>
+      <h1>⚡ 創意雷射切割線上實作工坊（Creative Laser Studio）</h1>
+      <p>不必從零畫圖！直接開啟下方 4 套線上互動參數化設計工具，量測手邊椴木板／密集板實際厚度與雷射割縫（Kerf）後即時預覽 3D 組裝與機構動畫，一鍵匯出 <strong>1:1 比例 SVG / AutoCAD R12 DXF 雷切檔</strong>即可上機實作！</p>
+    </header>
+
+    <section class="grid">
+      <article class="card">
+        <div class="card-top">
+          <span class="badge emerald">專題實作 01｜物理力學教具</span>
+          <span class="badge">1:1 SVG / DXF ＋ 3D 預覽</span>
+        </div>
+        <h2>🌉 力學橋樑雷切圖與 3D 組裝產生器</h2>
+        <p>支援動態板材厚度（t）與割縫補償（t−k）計算，即時預覽桁架與橋樑結構 3D 組裝受力狀態，一鍵匯出 1:1 工程雷切 SVG 與 DXF 圖檔，完美銜接理化力學與創客實作！</p>
+        <div class="pills">
+          <span class="pill">📐 動態板厚與 Kerf 卡槽</span>
+          <span class="pill">🧊 Three.js 3D 組裝預覽</span>
+          <span class="pill">📄 匯出 SVG / DXF</span>
+        </div>
+        <div class="actions">
+          <a class="btn emerald" href="./bridge-laser.html">🚀 立即線上設計與匯出 →</a>
+          <button class="btn outline" type="button" onclick="openQr('🌉 力學橋樑雷切與 3D 產生器','bridge-laser.html')">📱 QR</button>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-top">
+          <span class="badge sky">專題實作 02｜機電整合專題</span>
+          <span class="badge">600×400 雙板 DXF / SVG</span>
+        </div>
+        <h2>🕹️ 3mm 椴木板夾娃娃機雷切圖生成器</h2>
+        <p>專為 40×60 cm 雷切機設計！整合 ESP32、N20 四爪、TT 馬達×3 與 8mm 光軸，支援板厚微調（2.7～5.0mm）、榫卯鬆緊 Kerf 補償與光軸孔徑微調，一鍵匯出第 1、2 張完整雷切檔！</p>
+        <div class="pills">
+          <span class="pill">🤖 ESP32＋N20＋TT馬達×3</span>
+          <span class="pill">🔧 8mm光軸孔徑與Kerf微調</span>
+          <span class="pill">🧊 3D 預組裝＋雙張 DXF/SVG</span>
+        </div>
+        <div class="actions">
+          <a class="btn sky" href="./claw-machine.html">🚀 立即線上設計與匯出 →</a>
+          <button class="btn outline" type="button" onclick="openQr('🕹️ 3mm 椴木板夾娃娃機雷切生成器','claw-machine.html')">📱 QR</button>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-top">
+          <span class="badge">專題實作 03｜光影摺紙 STEAM</span>
+          <span class="badge">木座＋紙膜雙檔 SVG / DXF</span>
+        </div>
+        <h2>🏮 磁控摺紙手風琴燈參數化設計器</h2>
+        <p>結合參數化雷切木座、Kresling 幾何摺紙燈罩紙膜與磁簧開關電路！內建 3D 磁控開合點燈模擬、木座展開圖、摺紙壓線紙膜與接線組裝指南，一次下載木座＋紙膜 SVG / DXF！</p>
+        <div class="pills">
+          <span class="pill">🧲 3D 磁控開合發光模擬</span>
+          <span class="pill">📜 Kresling 摺紙紙膜展開</span>
+          <span class="pill">💡 磁簧開關電路教學</span>
+        </div>
+        <div class="actions">
+          <a class="btn amber" href="./origami-lamp.html">🚀 立即線上設計與匯出 →</a>
+          <button class="btn outline" type="button" onclick="openQr('🏮 磁控摺紙手風琴燈設計器','origami-lamp.html')">📱 QR</button>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-top">
+          <span class="badge rose">專題實作 04｜動態機構藝術</span>
+          <span class="badge">3 大機械連桿即時動畫</span>
+        </div>
+        <h2>🔔 TT 馬達 × 聖誕鈴鐺雷切創客工作坊</h2>
+        <p>將手邊金、銀、紅鈴鐺結合 TT 減速馬達與 3mm/5mm 雷切木板！提供「凸輪敲擊鐘塔」、「鈴鐺摩天輪」、「曲柄搖擺」三大互動動態機構模擬與完整零件規劃清單。</p>
+        <div class="pills">
+          <span class="pill">⚙️ 凸輪敲擊／摩天輪／曲柄</span>
+          <span class="pill">🎬 SVG 即時機構動態模擬</span>
+          <span class="pill">📋 材料與接線實作規劃</span>
+        </div>
+        <div class="actions">
+          <a class="btn rose" href="./bell-motor.html">🚀 立即開啟工作坊實作 →</a>
+          <button class="btn outline" type="button" onclick="openQr('🔔 TT馬達×聖誕鈴鐺雷切工作坊','bell-motor.html')">📱 QR</button>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <div class="modal-bg" id="qrModal" onclick="if(event.target===this)this.classList.remove('open')">
+    <div class="modal-box">
+      <h3 id="qrTitle" style="color:#fde68a; font-size:1.05rem;"></h3>
+      <img id="qrImg" src="" alt="QR Code" />
+      <div id="qrUrl" style="font-size:0.74rem; color:#94a3b8; word-break:break-all; margin-bottom:12px;"></div>
+      <button class="btn outline" type="button" onclick="document.getElementById('qrModal').classList.remove('open')">✕ 關閉</button>
+    </div>
+  </div>
+
+  <footer>
+    <div>⚡ 國中創客與生活科技課程｜創意雷射切割線上實作工坊（Creative Laser Studio）</div>
+    <div style="margin-top:6px; color:#cbd5e1; font-weight:700;">作者：臺中市大雅國中林永祥老師｜信箱：<a href="mailto:9502@tyjh.tc.edu.tw" style="color:#7dd3fc;">9502@tyjh.tc.edu.tw</a></div>
+  </footer>
+
+  <script>
+    function openQr(title, relFile) {
+      const url = 'https://otterlin.github.io/maker-srl-hub/creative-laser/' + relFile;
+      document.getElementById('qrTitle').textContent = title;
+      document.getElementById('qrUrl').textContent = url;
+      document.getElementById('qrImg').src = 'https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=6&data=' + encodeURIComponent(url);
+      document.getElementById('qrModal').classList.add('open');
+    }
+  </script>
+</body>
+</html>
