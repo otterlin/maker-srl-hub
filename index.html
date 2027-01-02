@@ -70,6 +70,103 @@
       box-shadow: 0 4px 16px rgba(56, 189, 248, 0.35);
     }
 
+
+    /* Dual-Island Ocean Gateway (Student Explorer Island vs. Teacher Lighthouse Island) */
+    .island-gateway {
+      position: relative;
+      overflow: hidden;
+      border-radius: 22px;
+      padding: 16px 18px 20px;
+      margin-bottom: 16px;
+      background:
+        radial-gradient(circle at 22% 18%, rgba(52, 211, 153, 0.22) 0%, transparent 45%),
+        radial-gradient(circle at 80% 16%, rgba(250, 204, 21, 0.18) 0%, transparent 42%),
+        linear-gradient(180deg, #0b1c3a 0%, #0d2b52 54%, #08203e 100%);
+      border: 1.5px solid rgba(56, 189, 248, 0.42);
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.52);
+    }
+    .island-gateway::after {
+      content: "";
+      position: absolute;
+      left: 0; right: 0; bottom: 0; height: 22px;
+      background: repeating-radial-gradient(circle at 18px 22px, rgba(125, 211, 252, 0.18) 0 10px, transparent 10px 26px);
+      opacity: 0.65;
+      pointer-events: none;
+    }
+    .ig-top-caption {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      flex-wrap: wrap; margin-bottom: 12px; font-size: 0.8rem; color: #bae6fd; font-weight: 800;
+    }
+    .ig-pin-hint-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 3px 11px; border-radius: 999px;
+      background: rgba(250, 204, 21, 0.16); border: 1px solid rgba(250, 204, 21, 0.55);
+      color: #fde047; font-size: 0.76rem; font-weight: 900;
+    }
+    .ig-grid {
+      position: relative; z-index: 2;
+      display: grid; grid-template-columns: 1fr auto 1fr; gap: 12px; align-items: center;
+    }
+    .ig-bridge {
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      color: #7dd3fc; font-size: 0.72rem; font-weight: 800; opacity: 0.9;
+    }
+    .island-card {
+      position: relative;
+      display: flex; align-items: center; gap: 14px;
+      padding: 13px 16px; border-radius: 18px; text-decoration: none;
+      background: rgba(10, 20, 42, 0.78);
+      border: 1.8px solid rgba(148, 163, 184, 0.32);
+      color: #e2e8f0;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      backdrop-filter: blur(6px);
+    }
+    .island-card:hover {
+      transform: translateY(-3px);
+      border-color: #38bdf8;
+      box-shadow: 0 12px 30px rgba(14, 165, 233, 0.28);
+      color: #ffffff;
+    }
+    .island-card.is-student.active-isle {
+      background: linear-gradient(135deg, rgba(6, 78, 59, 0.88), rgba(14, 116, 144, 0.76));
+      border-color: #4ade80;
+      box-shadow: 0 10px 30px rgba(34, 197, 94, 0.28);
+      color: #ffffff;
+    }
+    .island-card.is-teacher.active-isle {
+      background: linear-gradient(135deg, rgba(30, 58, 138, 0.92), rgba(124, 58, 237, 0.56));
+      border-color: #facc15;
+      box-shadow: 0 10px 30px rgba(250, 204, 21, 0.26);
+      color: #ffffff;
+    }
+    .isle-svg {
+      flex-shrink: 0; width: 92px; height: 74px;
+      filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.45));
+      animation: isleBob 4.2s ease-in-out infinite;
+    }
+    .island-card.is-teacher .isle-svg { animation-delay: -2.1s; }
+    @keyframes isleBob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+    .isle-body { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0; }
+    .isle-title { font-size: 1.04rem; font-weight: 900; color: #ffffff; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .isle-sub { font-size: 0.77rem; color: #cbd5e1; line-height: 1.4; }
+    .isle-cta {
+      display: inline-flex; align-items: center; gap: 5px; align-self: flex-start;
+      margin-top: 3px; padding: 4px 11px; border-radius: 999px;
+      font-size: 0.74rem; font-weight: 900;
+    }
+    .isle-cta.stu-on { background: rgba(74, 222, 128, 0.24); border: 1px solid #4ade80; color: #bbf7d0; }
+    .isle-cta.stu-go { background: linear-gradient(135deg, #22c55e, #0d9488); color: #022c22; }
+    .isle-cta.tch-on { background: rgba(250, 204, 21, 0.22); border: 1px solid #facc15; color: #fef08a; }
+    .isle-cta.tch-go { background: linear-gradient(135deg, #38bdf8, #6366f1); color: #ffffff; }
+    @media (max-width: 820px) {
+      .ig-grid { grid-template-columns: 1fr; }
+      .ig-bridge { display: none; }
+      .isle-svg { width: 74px; height: 60px; }
+    }
+
     /* Hero Banner */
     .hero {
       background: linear-gradient(135deg, rgba(12, 20, 42, 0.96) 0%, rgba(26, 32, 76, 0.92) 55%, rgba(14, 42, 66, 0.92) 100%);
@@ -422,7 +519,7 @@
       display: none;
       align-items: center;
       justify-content: center;
-      z-index: 90;
+      z-index: 10050;
       padding: 20px;
     }
     .modal-bg.open { display: flex; }
@@ -485,30 +582,63 @@
       </div>
     </header>
 
-    <!-- Role Switcher & Global Cloud Bar -->
-    <div class="control-bar">
-      <div class="role-switch" role="tablist">
-        <button class="role-btn active-stu" id="btnRoleStudent" type="button">👩‍🎓 學生學習模式（進入實驗室）</button>
-        <button class="role-btn" id="btnRoleTeacher" type="button">👨‍🏫 教師公開授課模式（說觀議課／管理後台）</button>
+    <!-- Dual-Island Visual Entry Gateway (Student Explorer Island vs. Teacher Lighthouse Island) -->
+    <section class="island-gateway" aria-label="雙島嶼入口航道（學生探索島 vs. 教師燈塔島）">
+      <div class="ig-top-caption">
+        <span>🌊 🛠️ 國中創客與生活科技（4 旗艦專題 ＋ 創意雷切工坊）｜雙島嶼航道分流入口（請依身分選擇登島）</span>
+        <span class="ig-pin-hint-pill">🔑 教師燈塔島驗證 PIN 碼提示：0928（教師節）</span>
       </div>
+      <div class="ig-grid">
+        <div class="island-card is-student active-isle">
+          <svg class="isle-svg" viewBox="0 0 110 86" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <ellipse cx="55" cy="74" rx="44" ry="7" fill="rgba(56,189,248,0.28)"/>
+  <path d="M16,66 Q30,74 55,74 Q80,74 94,66 L86,52 Q55,44 24,52 Z" fill="#b45309" stroke="#fde68a" stroke-width="1.4"/>
+  <path d="M20,54 Q55,34 90,54 Q74,62 55,62 Q36,62 20,54 Z" fill="#16a34a" stroke="#86efac" stroke-width="1.5"/>
+  <path d="M32,48 Q55,30 78,48 Q55,54 32,48 Z" fill="#22c55e"/>
+  <rect x="44" y="28" width="22" height="18" rx="3" fill="#fef3c7" stroke="#92400e" stroke-width="1.5"/>
+  <polygon points="40,30 55,16 70,30" fill="#f97316" stroke="#ffedd5" stroke-width="1.4"/>
+  <rect x="52" y="36" width="6" height="10" rx="1.5" fill="#0284c7"/>
+  <line x1="76" y1="45" x2="76" y2="20" stroke="#fde68a" stroke-width="2"/>
+  <polygon points="76,20 92,25 76,30" fill="#38bdf8"/>
+  <path d="M18,72 Q26,68 34,72 T50,72" fill="none" stroke="#7dd3fc" stroke-width="1.6" stroke-linecap="round"/>
+  <polygon points="18,65 25,65 23,69 20,69" fill="#facc15"/>
+  <polygon points="22,65 22,55 28,63" fill="#ffffff"/>
+</svg>
+          <div class="isle-body">
+            <div class="isle-title">🏝️ 學生探索島（純淨自主學習端）</div>
+            <div class="isle-sub">3D 列印・雷切・Onshape 4 大專題 ＋ 4 套參數化雷切線上實作工坊</div>
+            <span class="isle-cta stu-on">⛵ 目前停泊於學生探索島</span>
+          </div>
+        </div>
 
-      <div class="cloud-inline">
-        <span class="cloud-pill" id="globalCloudPill">⚪ 雲端試算表：未綁定</span>
-        <button class="btn outline sm" id="toggleCloudDrawerBtn" type="button" style="border-color:var(--teal); color:#5eead4;">☁️ 綁定全站 Google Sheet</button>
-      </div>
-    </div>
+        <div class="ig-bridge" aria-hidden="true">
+          <span style="font-size:1.2rem;">⛵</span>
+          <span>雙島分流</span>
+        </div>
 
-    <!-- Collapsible Global Apps Script Binder -->
-    <div class="cloud-drawer" id="cloudDrawer">
-      <div style="font-size:0.86rem; font-weight:700; color:#99f6e4; margin-bottom:8px;">
-        🔗 選用進階：貼上您的 Google Apps Script 網址（<code>/exec</code>），下方所有創客專題單元的互動實驗室、公開課後台與 QR Code 皆會自動帶上 <code>?api=...</code>！
+        <a class="island-card is-teacher " href="./teacher.html">
+          <svg class="isle-svg" viewBox="0 0 110 86" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <ellipse cx="55" cy="74" rx="44" ry="7" fill="rgba(250,204,21,0.24)"/>
+  <polygon points="56,19 104,6 104,32" fill="rgba(250,204,21,0.26)"/>
+  <path d="M18,66 Q34,74 55,74 Q76,74 92,66 L84,52 Q55,44 26,52 Z" fill="#334155" stroke="#93c5fd" stroke-width="1.4"/>
+  <path d="M22,54 Q55,38 88,54 Q70,61 55,61 Q40,61 22,54 Z" fill="#1d4ed8" stroke="#7dd3fc" stroke-width="1.4"/>
+  <polygon points="48,50 62,50 59,22 51,22" fill="#f8fafc" stroke="#1e3a8a" stroke-width="1.4"/>
+  <polygon points="50,39 60,39 59.5,33 50.5,33" fill="#ef4444"/>
+  <rect x="49" y="16" width="12" height="7" rx="1.5" fill="#facc15" stroke="#fef08a" stroke-width="1.2"/>
+  <polygon points="47,16 55,9 63,16" fill="#0f172a" stroke="#fde047" stroke-width="1.2"/>
+  <circle cx="55" cy="19.5" r="2.8" fill="#ffffff"/>
+  <rect x="28" y="42" width="16" height="10" rx="2" fill="#fef3c7" stroke="#b45309" stroke-width="1.2"/>
+  <line x1="31" y1="45" x2="41" y2="45" stroke="#0284c7" stroke-width="1.3"/>
+  <line x1="31" y1="48" x2="39" y2="48" stroke="#0284c7" stroke-width="1.3"/>
+</svg>
+          <div class="isle-body">
+            <div class="isle-title">🏰 教師燈塔島（公開授課與備課端）</div>
+            <div class="isle-sub">4 專題 PPTX・教師解答 PDF・OMR 讀卡・Google Sheet 綁定與雙 QR 派發</div>
+            <span class="isle-cta tch-go">🔐 登島輸入 PIN（提示：0928）➔</span>
+          </div>
+        </a>
       </div>
-      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-        <input type="text" id="globalApiInput" class="cloud-input" placeholder="貼上 https://script.google.com/macros/s/.../exec 網址（各單元亦可於後台獨立設定）" />
-        <button class="btn teal" id="saveGlobalApiBtn" type="button">✅ 儲存並套用全站</button>
-        <button class="btn outline" id="clearGlobalApiBtn" type="button">✕ 清除</button>
-      </div>
-    </div>
+    </section>
 
     <!-- Maker Topic Filter Bar -->
     <div class="filter-group-wrap" id="filterBar" aria-label="創客專題分類頁籤">
@@ -638,74 +768,14 @@
     </div>
   </div>
 
+  <script src="./units_data.js"></script>
   <script>
     const GLOBAL_API_KEY = 'phychem_global_gas_api_url';
     let globalApi = '';
     let activeFilter = 'all';
     let modalCurrentUrl = '';
 
-    const LIVE_UNITS = [
-      {
-        id: '3d-printing', omrId: 56, sem: 'live', ch: 'm-fab', theme: 'indigo',
-        chap: '創客專題 01｜數位製造與設計思考（原理・種類・Onshape・切片・FDM・光固化）',
-        title: '🛠️ 3D 列印全攻略（Onshape 建模・切片原理・FDM 與光固化）',
-        comic: '🛠️ 原創 AI 日系彩漫：《創客神匠製造所：從 Onshape 雲端建模、G-code 切片到 FDM × 光固化大對決》',
-        desc: '五組 FDM 層高與列印時間實測、3 關 Onshape SOP／切片防炒麵／光固化安全後處理排序、8 格全架構 SVG 填圖，以及超好玩 3 模式 3D 列印即時模擬器！',
-        pills: ['📐 Onshape雲端建模', '🔪 切片G-code模擬', '🧵 FDM vs 💜光固化', '🎨 原創AI彩漫單'],
-        hubUrl: 'https://otterlin.github.io/maker-srl-hub/3d-printing-lesson-hub/',
-        labUrl: 'https://otterlin.github.io/maker-srl-hub/3d-printing-lab/',
-        orderParam: 'order', labelParam: 'label',
-        wsPdf: 'https://otterlin.github.io/maker-srl-hub/3d-printing-lesson-hub/downloads/' + encodeURIComponent('01_3D 列印原理、Onshape 建模、切片與 FDM／光固化實務_漫畫任務自主學習單.pdf'),
-        keyPdf: 'https://otterlin.github.io/maker-srl-hub/3d-printing-lesson-hub/downloads/' + encodeURIComponent('02_3D 列印原理、Onshape 建模、切片與 FDM／光固化實務_漫畫任務自主學習單_教師參考答案版.pdf'),
-        signPdf: 'https://otterlin.github.io/maker-srl-hub/3d-printing-lesson-hub/downloads/' + encodeURIComponent('03_公開授課觀課簽到單.pdf'),
-        pptxUrl: 'https://otterlin.github.io/maker-srl-hub/3d-printing-lesson-hub/downloads/' + encodeURIComponent('01_3D 列印原理、Onshape 建模、切片與 FDM／光固化實務_圖解教學簡報.pptx')
-      },
-      {
-        id: 'laser-cutting', omrId: 57, sem: 'live', ch: 'm-fab', theme: 'amber',
-        chap: '創客專題 02｜數位製造與機構設計（聚焦原理・向量點陣・功率速度・Kerf 卡榫・禁切 PVC）',
-        title: '🔥 雷射切割設計全攻略（2D 向量・Kerf 割縫補償・卡榫與防火安全）',
-        comic: '🔥 原創 AI 日系彩漫：《光束神匠設計室：向量路徑、Kerf 零誤差卡榫與 PVC 防毒防火大作戰》',
-        desc: '五組移動速度切深實測、3 關防跑位加工順序（先雕→劃線→內孔→外框）與卡榫安全 SOP 排序、8 格雷切全架構 SVG 填圖，以及 3 模式雷射聚焦・Kerf 割縫與 PVC 警報互動模擬器！',
-        pills: ['🔦 聚焦與功率×速度', '📐 SVG向量 vs PNG點陣', '🧩 Kerf割縫與活頁切縫', '☠️ 禁切PVC防毒防火'],
-        hubUrl: 'https://otterlin.github.io/maker-srl-hub/laser-cutting-lesson-hub/',
-        labUrl: 'https://otterlin.github.io/maker-srl-hub/laser-cutting-lab/',
-        orderParam: 'order', labelParam: 'label',
-        wsPdf: 'https://otterlin.github.io/maker-srl-hub/laser-cutting-lesson-hub/downloads/' + encodeURIComponent('01_雷射切割原理、2D 向量設計、割縫補償與卡榫機構實務_漫畫任務自主學習單.pdf'),
-        keyPdf: 'https://otterlin.github.io/maker-srl-hub/laser-cutting-lesson-hub/downloads/' + encodeURIComponent('02_雷射切割原理、2D 向量設計、割縫補償與卡榫機構實務_漫畫任務自主學習單_教師參考答案版.pdf'),
-        signPdf: 'https://otterlin.github.io/maker-srl-hub/laser-cutting-lesson-hub/downloads/' + encodeURIComponent('03_公開授課觀課簽到單.pdf'),
-        pptxUrl: 'https://otterlin.github.io/maker-srl-hub/laser-cutting-lesson-hub/downloads/' + encodeURIComponent('01_雷射切割原理、2D 向量設計、割縫補償與卡榫機構實務_圖解教學簡報.pptx')
-      },
-      {
-        id: 'onshape-3d', omrId: 58, sem: 'live', ch: 'm-cad', theme: 'sky',
-        chap: '創客專題 03｜Onshape 實戰教材（Ch1～5・7～8・3DP 認證）',
-        title: '📐 Onshape 3D 繪圖與機構組裝實戰（馬克杯・凸輪模擬・608ZZ 陀螺）',
-        comic: '📐 原創 AI 日系彩漫：《雲端 CAD 特訓班：從小動物薄殼、曲線馬克杯到凸輪機構與 608ZZ 指尖陀螺》',
-        desc: '五組 608ZZ 軸承孔徑公差實測、3 關馬克杯旋轉掃出／Assembly 四結合／獨立 STL 匯出排序、8 格特徵結合填圖，以及 3 模式 Onshape 特徵工廠與凸輪即時動態模擬器！',
-        pills: ['🧩 擠出新/新增與薄殼', '☕ 旋轉掃出馬克杯', '⚙️ 凸輪四結合動畫', '🎨 原創AI彩漫單'],
-        hubUrl: 'https://otterlin.github.io/maker-srl-hub/onshape-3d-lesson-hub/',
-        labUrl: 'https://otterlin.github.io/maker-srl-hub/onshape-3d-lab/',
-        orderParam: 'order', labelParam: 'label',
-        wsPdf: 'https://otterlin.github.io/maker-srl-hub/onshape-3d-lesson-hub/downloads/' + encodeURIComponent('01_Onshape 3D 繪圖、進階特徵與機構動態組裝實務_漫畫任務自主學習單.pdf'),
-        keyPdf: 'https://otterlin.github.io/maker-srl-hub/onshape-3d-lesson-hub/downloads/' + encodeURIComponent('02_Onshape 3D 繪圖、進階特徵與機構動態組裝實務_漫畫任務自主學習單_教師參考答案版.pdf'),
-        signPdf: 'https://otterlin.github.io/maker-srl-hub/onshape-3d-lesson-hub/downloads/' + encodeURIComponent('03_公開授課觀課簽到單.pdf'),
-        pptxUrl: 'https://otterlin.github.io/maker-srl-hub/onshape-3d-lesson-hub/downloads/' + encodeURIComponent('01_Onshape 3D 繪圖、進階特徵與機構動態組裝實務_圖解教學簡報.pptx')
-      },
-      {
-        id: 'onshape-laser', omrId: 59, sem: 'live', ch: 'm-cad', theme: 'teal',
-        chap: '創客專題 04｜Onshape 實戰教材（Ch6 三角龍拼圖・Ch7 雷切 1:1 DXF）',
-        title: '🦕 Onshape 雷切繪圖實戰（三角龍立體拼圖・點垂直斜面與 1:1 DXF）',
-        comic: '🦕 原創 AI 日系彩漫：《三角龍拼圖工坊：從插圖描邊、空間虛擬斜面、半透明開槽到 1:1 DXF 零誤差雷切》',
-        desc: '五組 3 mm 木板 Kerf 槽寬實測、3 關插圖描繪轉移／點垂直斜面合併範圍／工程圖 1:1 刪框 DXF 排序、8 格雷切 CAD 填圖，以及 3 模式十字卡榫・斜面防誤切與 DXF 防呆模擬器！',
-        pills: ['🦕 三角龍3D對稱擠出', '📐 點垂直斜面與合併範圍', '📄 刪框1:1匯出DXF', '🎨 原創AI彩漫單'],
-        hubUrl: 'https://otterlin.github.io/maker-srl-hub/onshape-laser-lesson-hub/',
-        labUrl: 'https://otterlin.github.io/maker-srl-hub/onshape-laser-lab/',
-        orderParam: 'order', labelParam: 'label',
-        wsPdf: 'https://otterlin.github.io/maker-srl-hub/onshape-laser-lesson-hub/downloads/' + encodeURIComponent('01_Onshape 雷切繪圖、立體動物拼圖與 1_1 DXF 輸出實務_漫畫任務自主學習單.pdf'),
-        keyPdf: 'https://otterlin.github.io/maker-srl-hub/onshape-laser-lesson-hub/downloads/' + encodeURIComponent('02_Onshape 雷切繪圖、立體動物拼圖與 1_1 DXF 輸出實務_漫畫任務自主學習單_教師參考答案版.pdf'),
-        signPdf: 'https://otterlin.github.io/maker-srl-hub/onshape-laser-lesson-hub/downloads/' + encodeURIComponent('03_公開授課觀課簽到單.pdf'),
-        pptxUrl: 'https://otterlin.github.io/maker-srl-hub/onshape-laser-lesson-hub/downloads/' + encodeURIComponent('01_Onshape 雷切繪圖、立體動物拼圖與 1_1 DXF 輸出實務_圖解教學簡報.pptx')
-      }
-    ];
+    const LIVE_UNITS = window.MAKER_UNITS || [];
 
     const CREATIVE_LASER_APPS = [
       {
@@ -787,15 +857,6 @@
       const mUrl = getMasterUrl();
       document.getElementById('masterQrImg').src = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(mUrl)}`;
 
-      const pill = document.getElementById('globalCloudPill');
-      if (globalApi) {
-        pill.className = 'cloud-pill ok';
-        pill.textContent = '🟢 全站已綁定 Google Sheet';
-      } else {
-        pill.className = 'cloud-pill';
-        pill.textContent = '⚪ 雲端試算表：未綁定（可單獨於各單元設定）';
-      }
-
       const shownLive = activeFilter === 'm-creative'
         ? []
         : LIVE_UNITS.filter(u => activeFilter === 'all' || activeFilter === 'live' || u.sem === activeFilter || u.ch === activeFilter);
@@ -812,7 +873,6 @@
         const idx = LIVE_UNITS.indexOf(u);
         const omrId2 = String(u.omrId || (19 + idx)).padStart(2, '0');
         const quizPdf = `https://otterlin.github.io/bio7-srl-hub/omr-scanner/quizzes/${omrId2}_${u.id}_quiz.pdf`;
-        const quizKeyPdf = `https://otterlin.github.io/bio7-srl-hub/omr-scanner/quizzes/${omrId2}_${u.id}_key.pdf`;
         const onlineQuizUrl = `https://otterlin.github.io/bio7-srl-hub/omr-scanner/quiz.html?unit=${u.id}` + (globalApi ? `&api=${encodeURIComponent(globalApi)}` : '');
         const omrScanUrl = `https://otterlin.github.io/bio7-srl-hub/omr-scanner/?unit=${u.id}` + (globalApi ? `&api=${encodeURIComponent(globalApi)}` : '');
         return `
@@ -839,19 +899,6 @@
               <a class="btn outline" href="${onlineQuizUrl}" target="_blank" style="border-color:#4ade80; color:#86efac;">📱 線上測驗</a>
               <a class="btn outline" href="${quizPdf}" target="_blank" style="border-color:#facc15; color:#fde047;">📝 紙本畫卡卷</a>
             </div>
-            <div class="teacher-panel">
-              <div class="teacher-panel-title">👨‍🏫 教師公開授課・說觀議課・OMR 讀卡與 Google Sheet 管理入口</div>
-              <div class="btn-row" style="margin-top:0;">
-                <a class="btn sky sm" href="${withApi(u.hubUrl)}" target="_blank">🏫 單元公開課入口網</a>
-                <a class="btn emerald sm" href="${omrScanUrl}" target="_blank">📷 OMR 讀卡</a>
-                <a class="btn teal sm" href="${withApi(u.hubUrl, '', '#admin')}" target="_blank">⚙️ 教師管理後台</a>
-                <a class="btn amber sm" href="${withApi(u.hubUrl, '', '#feedback')}" target="_blank">📝 線上議課表</a>
-                <a class="btn outline sm" href="${u.pptxUrl}" download>📊 簡報 PPTX</a>
-                <a class="btn outline sm" href="${u.keyPdf}" target="_blank">✅ 學習單解答</a>
-                <a class="btn outline sm" href="${quizKeyPdf}" target="_blank" style="border-color:#34d399; color:#86efac;">✅ 測驗卷解答</a>
-                <a class="btn outline sm" href="${u.signPdf}" target="_blank">✍️ 1頁簽到單</a>
-              </div>
-            </div>
           </article>
         `;
       }).join('');
@@ -859,13 +906,7 @@
       liveGrid.querySelectorAll('[data-unit-qr]').forEach(btn => {
         const u = LIVE_UNITS[Number(btn.dataset.unitQr)];
         btn.addEventListener('click', () => {
-          const isTeacher = document.body.classList.contains('mode-teacher');
-          const url = isTeacher ? withApi(u.hubUrl) : withApi(u.labUrl);
-          openQrModal(
-            isTeacher ? `🏫 ${u.title}｜公開授課入口網` : `🧪 ${u.title}｜學生互動實驗室`,
-            isTeacher ? '觀課師長掃碼瀏覽說觀課流程、下載檔案或填寫線上議課建議' : '學生掃碼直接進入創客實驗室、SOP 排序遊戲與 8 格機構安全填圖測驗',
-            url
-          );
+          openQrModal(`🧪 ${u.title}｜學生互動實驗室`, '學生掃碼直接進入互動實驗室、排序遊戲與 8 格填圖測驗', withApi(u.labUrl));
         });
       });
 
@@ -916,38 +957,6 @@
         renderAll();
       });
     });
-
-    // Role switch
-    const btnStu = document.getElementById('btnRoleStudent');
-    const btnTch = document.getElementById('btnRoleTeacher');
-    btnStu.addEventListener('click', () => {
-      document.body.classList.remove('mode-teacher');
-      btnStu.className = 'role-btn active-stu';
-      btnTch.className = 'role-btn';
-    });
-    btnTch.addEventListener('click', () => {
-      document.body.classList.add('mode-teacher');
-      btnStu.className = 'role-btn';
-      btnTch.className = 'role-btn active-tch';
-    });
-
-    // Cloud drawer
-    const drawer = document.getElementById('cloudDrawer');
-    document.getElementById('toggleCloudDrawerBtn').addEventListener('click', () => drawer.classList.toggle('open'));
-    document.getElementById('saveGlobalApiBtn').addEventListener('click', () => {
-      globalApi = document.getElementById('globalApiInput').value.trim();
-      if (globalApi) localStorage.setItem(GLOBAL_API_KEY, globalApi);
-      else localStorage.removeItem(GLOBAL_API_KEY);
-      renderAll();
-      drawer.classList.remove('open');
-    });
-    document.getElementById('clearGlobalApiBtn').addEventListener('click', () => {
-      globalApi = '';
-      localStorage.removeItem(GLOBAL_API_KEY);
-      document.getElementById('globalApiInput').value = '';
-      renderAll();
-    });
-
     // Modal
     document.getElementById('openMasterQrBtn').addEventListener('click', () => {
       openQrModal(
@@ -970,8 +979,7 @@
     } else {
       globalApi = (localStorage.getItem(GLOBAL_API_KEY) || '').trim();
     }
-    document.getElementById('globalApiInput').value = globalApi;
-    if (window.location.hash === '#teacher') btnTch.click();
+    if (window.location.hash === '#teacher') { window.location.replace('./teacher.html'); return; }
     renderAll();
   </script>
 
