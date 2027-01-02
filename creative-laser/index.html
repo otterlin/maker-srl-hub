@@ -221,12 +221,13 @@
     <div style="margin-top:6px; color:#cbd5e1; font-weight:700;">作者：臺中市大雅國中林永祥老師｜信箱：<a href="mailto:9502@tyjh.tc.edu.tw" style="color:#7dd3fc;">9502@tyjh.tc.edu.tw</a></div>
   </footer>
 
+  <script src="../qr_local.js?v=20270102"></script>
   <script>
     function openQr(title, relFile) {
       const url = 'https://otterlin.github.io/maker-srl-hub/creative-laser/' + relFile;
       document.getElementById('qrTitle').textContent = title;
       document.getElementById('qrUrl').textContent = url;
-      document.getElementById('qrImg').src = 'https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=6&data=' + encodeURIComponent(url);
+      document.getElementById('qrImg').src = window.makeQrDataUri(url, 240);
       document.getElementById('qrModal').classList.add('open');
     }
   </script>
